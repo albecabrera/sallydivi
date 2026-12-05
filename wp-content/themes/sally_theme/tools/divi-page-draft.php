@@ -25,6 +25,36 @@ function sally_divi_page_draft_fail( $message, $code ) {
 	return new WP_Error( $code, $message );
 }
 
+function sally_divi_page_draft_source_content( $post_id, $slug, $current_content ) {
+	$meta_names = array(
+		'ueber-uns'            => array( '_sally_theme_about_original', '_sally_theme_about_hash' ),
+		'onlinekurs'            => array( '_sally_theme_offer_original', '_sally_theme_offer_hash' ),
+		'wechseljahrecoaching' => array( '_sally_theme_offer_original', '_sally_theme_offer_hash' ),
+	);
+	if ( ! isset( $meta_names[ $slug ] ) ) { return $current_content; }
+	$backup = get_post_meta( $post_id, $meta_names[ $slug ][0], true );
+	$record_raw = get_post_meta( $post_id, $meta_names[ $slug ][1], true );
+	$has_backup = false !== $backup && '' !== $backup;
+	$has_record = false !== $record_raw && '' !== $record_raw;
+	if ( ! $has_backup && ! $has_record ) { return $current_content; }
+
+	// Migration metadata is advisory outside a proven clone; never let it alter a normal draft.
+	$preview = sally_services_assert_preview();
+	if ( is_wp_error( $preview ) ) { return $current_content; }
+	if ( ! $has_backup || ! $has_record || ! is_string( $backup ) || ! is_string( $record_raw ) ) {
+		return sally_divi_page_draft_fail( 'Migration metadata is incomplete or malformed; refusing to read a recovered draft.', 'sally_divi_page_draft_invalid_migration_metadata' );
+	}
+	$record = json_decode( $record_raw, true );
+	$original_hash = is_array( $record ) ? ( $record['original_hash'] ?? '' ) : '';
+	$migrated_hash = is_array( $record ) ? ( $record['migrated_hash'] ?? '' ) : '';
+	if ( ! is_string( $original_hash ) || ! preg_match( '/^[a-f0-9]{64}$/', $original_hash ) || ! is_string( $migrated_hash ) || ! preg_match( '/^[a-f0-9]{64}$/', $migrated_hash ) || ! hash_equals( $original_hash, hash( 'sha256', $backup ) ) ) {
+		return sally_divi_page_draft_fail( 'Migration backup does not match its recorded hash; refusing to read a recovered draft.', 'sally_divi_page_draft_invalid_migration_metadata' );
+	}
+	// A changed current page is a human edit: draft it as-is rather than erasing the edit with the backup.
+	if ( hash_equals( $migrated_hash, hash( 'sha256', (string) $current_content ) ) ) { return $backup; }
+	return $current_content;
+}
+
 function sally_divi_page_draft_report_from_content( $post_id, $slug, $content, $draft_mode = 'strict' ) {
 	if ( ! is_string( $content ) ) {
 		return sally_divi_page_draft_fail( 'Published page content is not readable.', 'sally_divi_page_draft_malformed' );
@@ -61,9 +91,11 @@ function sally_divi_page_draft( $post_id, $draft_mode = 'strict' ) {
 	$post_id = (int) $post_id;
 	$post = get_post( $post_id );
 	if ( ! $post || 'publish' !== $post->post_status || ! isset( SALLY_DIVI_PAGE_DRAFT_PAGES[ $post->post_name ] ) || SALLY_DIVI_PAGE_DRAFT_PAGES[ $post->post_name ] !== $post_id ) {
-		return sally_divi_page_draft_fail( 'Only the published onlinekurs (ID 987550703), wechseljahrecoaching (ID 987550700), or ueber-uns (ID 987550606) page is supported.', 'sally_divi_page_draft_wrong_page' );
+		return sally_divi_page_draft_fail( 'Only the published Home (ID 987550602), onlinekurs (ID 987550703), wechseljahrecoaching (ID 987550700), or ueber-uns (ID 987550606) page is supported.', 'sally_divi_page_draft_wrong_page' );
 	}
-	return sally_divi_page_draft_report_from_content( $post_id, $post->post_name, (string) $post->post_content, $draft_mode );
+	$content = sally_divi_page_draft_source_content( $post_id, $post->post_name, (string) $post->post_content );
+	if ( is_wp_error( $content ) ) { return $content; }
+	return sally_divi_page_draft_report_from_content( $post_id, $post->post_name, $content, $draft_mode );
 }
 
 if ( ! defined( 'SALLY_DIVI_PAGE_DRAFT_TEST' ) ) {
