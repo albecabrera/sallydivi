@@ -45,4 +45,4 @@ The Services migration tool is experimental and restricted to a verified isolate
 
 `tools/migrate-contact-form.php` is a fail-closed planner, not a working form migration. It creates no forms and sends no mail. The existing Divi forms have conditional behavior that the installed WPForms Lite cannot safely reproduce; those forms remain unmigrated.
 
-Content and media are maintained in WordPress. Menus, the logo and background color are configured through the WordPress admin. The new menu locations must be assigned after activation in an isolated test site.
+Content and media are maintained in WordPress. Menus, the logo, footer branding, verified social links, copyright text and newsletter CTA copy are configured through the WordPress admin Customizer. The footer menu preserves an assigned WordPress menu; when none is assigned, it safely derives links from published pages. The footer newsletter CTA is intentionally a non-submitting placeholder: no source form binding or verified destination was available, so it never collects or sends subscriber data until an administrator supplies a reviewed integration.

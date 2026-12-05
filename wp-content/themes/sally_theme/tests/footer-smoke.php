@@ -30,6 +30,14 @@ add_filter(
 		return array( 'sally_theme_footer_text' => '' );
 	}
 );
+$menu_args = array();
+add_filter(
+	'wp_nav_menu_args',
+	function ( $args ) use ( &$menu_args ) {
+		$menu_args = $args;
+		return $args;
+	}
+);
 
 ob_start();
 include get_template_directory() . '/footer.php';
@@ -37,7 +45,17 @@ $footer = ob_get_clean();
 sally_theme_footer_test_assert( false !== strpos( $footer, 'widget-area' ), 'Footer widget area wrapper is missing.' );
 sally_theme_footer_test_assert( false !== strpos( $footer, esc_html( get_bloginfo( 'name' ) ) ), 'Empty footer text should preserve the site-name fallback.' );
 sally_theme_footer_test_assert( false !== strpos( $footer, 'wp_footer' ) || did_action( 'wp_footer' ), 'wp_footer hook must remain in the footer.' );
-sally_theme_footer_test_assert( false !== strpos( $footer, 'site-navigation' ), 'Footer navigation must remain in the footer.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-navigation' ), 'Footer navigation must remain visible independently of the collapsed header menu.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-branding' ), 'Footer branding wrapper is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-social' ), 'Footer social links wrapper is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'instagram.com/sally_bolinger' ), 'Verified Instagram link is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'facebook.com/share' ), 'Verified Facebook link is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-copyright' ), 'Footer copyright is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'newsletter-cta' ), 'Newsletter CTA is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'Newsletter-Ziel ist nicht konfiguriert' ), 'Newsletter CTA must explain the missing destination in German.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'page-item' ), 'Unassigned footer menu should fall back to published pages.' );
+sally_theme_footer_test_assert( isset( $menu_args['fallback_cb'] ) && 'sally_theme_footer_menu_fallback' === $menu_args['fallback_cb'], 'Assigned footer menus must retain a dedicated fallback callback.' );
+sally_theme_footer_test_assert( false === strpos( $footer, '<form' ), 'Newsletter placeholder must not submit data.' );
 
 $registered = $GLOBALS['wp_registered_sidebars']['sally-theme-footer'];
 sally_theme_footer_test_assert( false !== strpos( $registered['before_widget'], 'footer-widget' ), 'Footer widgets need a stable styling class.' );

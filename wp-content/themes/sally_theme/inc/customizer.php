@@ -34,6 +34,28 @@ function sally_theme_sanitize_footer_text( $value ) {
 }
 
 /**
+ * Sanitize an optional public social profile URL.
+ *
+ * @param string $value Candidate URL.
+ * @return string
+ */
+function sally_theme_sanitize_social_url( $value ) {
+	$url = esc_url_raw( $value );
+
+	return ( 0 === strpos( $url, 'https://' ) || 0 === strpos( $url, 'http://' ) ) ? $url : '';
+}
+
+/**
+ * Sanitize editable CTA copy while keeping the placeholder non-submitting.
+ *
+ * @param string $value Candidate copy.
+ * @return string
+ */
+function sally_theme_sanitize_cta_text( $value ) {
+	return sanitize_text_field( $value );
+}
+
+/**
  * Read the active accent color.
  *
  * @return string
@@ -96,5 +118,33 @@ function sally_theme_customize_register( $wp_customize ) {
 			'type'        => 'text',
 		)
 	);
+
+	$fields = array(
+		'sally_theme_footer_instagram' => array( 'Instagram URL', 'https://www.instagram.com/sally_bolinger/' ),
+		'sally_theme_footer_facebook'  => array( 'Facebook URL', 'https://www.facebook.com/share/1bAvHwHrnE/?mibextid=wwXIfr' ),
+		'sally_theme_footer_copyright' => array( 'Copyright text', '© Copyright [year]' ),
+		'sally_theme_newsletter_heading' => array( 'Newsletter heading', 'Werde Teil unserer Community und bleib immer auf dem Laufenden.' ),
+		'sally_theme_newsletter_body' => array( 'Newsletter description', 'Gib deine E-Mail-Adresse ein und werde Teil unserer Community.' ),
+		'sally_theme_newsletter_button' => array( 'Newsletter button label', 'Newsletter abonnieren' ),
+	);
+	foreach ( $fields as $id => $field ) {
+		$wp_customize->add_setting(
+			$id,
+			array(
+				'default'           => $field[1],
+				'transport'         => 'refresh',
+				'capability'        => 'edit_theme_options',
+				'sanitize_callback' => ( false !== strpos( $id, '_url' ) || false !== strpos( $id, 'instagram' ) || false !== strpos( $id, 'facebook' ) ) ? 'sally_theme_sanitize_social_url' : 'sally_theme_sanitize_cta_text',
+			)
+		);
+		$wp_customize->add_control(
+			$id,
+			array(
+				'label'   => __( $field[0], 'sally-theme' ),
+				'section' => 'sally_theme_options',
+				'type'    => 'text',
+			)
+		);
+	}
 }
 add_action( 'customize_register', 'sally_theme_customize_register' );
