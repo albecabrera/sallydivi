@@ -1,0 +1,7 @@
+# Sally Newsletter
+
+Standalone MailerLite **Classic** signup for the existing Sally group. It does not depend on Divi. The admin must configure a Classic API key under **Settings → Sally Newsletter**; never put the key in source files or a chat message. While unconfigured, `sally_theme` displays a non-submitting notice instead of collecting addresses.
+
+The public form posts to WordPress `admin-post.php`. It validates a nonce, an email address and a honeypot, claims an address-specific one-minute lock atomically in WordPress options (expired locks are pruned hourly), and sends only the address to the reviewed group using the Classic v2 API over HTTPS. A successful provider response redirects back with a generic success status; errors reveal neither the address nor the key. It does not migrate subscribers or send a test signup automatically. `resubscribe` is false to avoid silently reactivating unsubscribed people; this differs from Divi's previous provider option.
+
+Run `sh wp-content/plugins/sally-newsletter/tests/newsletter-smoke.sh` from the project root. It refuses to copy anything until clone credentials and source-database access denial are proven. The test uses a synthetic key/address and intercepts all outbound provider requests; no subscriber is sent. Activate and configure the plugin **only in the isolated preview** before testing the public form. A real subscription or production activation requires a separate deployment decision and provider credentials entered by an administrator.

@@ -60,6 +60,13 @@ function sally_theme_footer_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_footer_assets' );
 
+/** Render published pages only when no footer menu is assigned. */
+function sally_theme_footer_menu_fallback() {
+	echo '<ul class="footer-page-list">';
+	wp_list_pages( array( 'title_li' => '', 'post_status' => 'publish', 'depth' => 1, 'sort_column' => 'menu_order,post_title' ) );
+	echo '</ul>';
+}
+
 function sally_theme_about_assets() {
 	if ( ! is_page( 'ueber-uns' ) ) {
 		return;

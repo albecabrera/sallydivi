@@ -5,23 +5,6 @@
  * @package Sally_Theme
  */
 
-/**
- * Render published pages when no footer menu is assigned.
- *
- * @return void
- */
-function sally_theme_footer_menu_fallback() {
-	echo '<ul class="footer-page-list">';
-	wp_list_pages(
-		array(
-			'title_li'    => '',
-			'post_status' => 'publish',
-			'depth'       => 1,
-			'sort_column' => 'menu_order,post_title',
-		)
-	);
-	echo '</ul>';
-}
 ?>
 </main>
 <footer class="site-footer">
@@ -40,8 +23,15 @@ function sally_theme_footer_menu_fallback() {
 	<section class="newsletter-cta" aria-labelledby="newsletter-cta-title">
 		<h2 id="newsletter-cta-title"><?php echo esc_html( get_theme_mod( 'sally_theme_newsletter_heading', 'Werde Teil unserer Community und bleib immer auf dem Laufenden.' ) ); ?></h2>
 		<p><?php echo esc_html( get_theme_mod( 'sally_theme_newsletter_body', 'Gib deine E-Mail-Adresse ein und werde Teil unserer Community.' ) ); ?></p>
-		<p class="newsletter-warning" role="note"><?php esc_html_e( 'Newsletter-Ziel ist nicht konfiguriert; ein Anmeldeformular ist noch nicht verfügbar.', 'sally-theme' ); ?></p>
-		<span class="newsletter-button-placeholder" aria-disabled="true"><?php echo esc_html( get_theme_mod( 'sally_theme_newsletter_button', 'Newsletter abonnieren' ) ); ?></span>
+		<?php if ( function_exists( 'sally_newsletter_enabled' ) && sally_newsletter_enabled() ) : ?>
+			<?php $notice = isset( $_GET['sally_newsletter'] ) && is_string( $_GET['sally_newsletter'] ) ? $_GET['sally_newsletter'] : ''; ?>
+			<?php if ( 'sent' === $notice ) : ?><p role="status">Bitte bestätige deine Anmeldung per E-Mail, falls MailerLite eine Bestätigung verlangt.</p><?php endif; ?>
+			<?php if ( 'error' === $notice ) : ?><p role="alert">Die Anmeldung war nicht möglich. Bitte versuche es später erneut.</p><?php endif; ?>
+			<?php echo sally_newsletter_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plugin renders escaped form fields. ?>
+		<?php else : ?>
+			<p class="newsletter-warning" role="note"><?php esc_html_e( 'Newsletter-Ziel ist nicht konfiguriert; ein Anmeldeformular ist noch nicht verfügbar.', 'sally-theme' ); ?></p>
+			<span class="newsletter-button-placeholder" aria-disabled="true"><?php echo esc_html( get_theme_mod( 'sally_theme_newsletter_button', 'Newsletter abonnieren' ) ); ?></span>
+		<?php endif; ?>
 	</section>
 	<nav class="footer-navigation" aria-label="<?php esc_attr_e( 'Footer menu', 'sally-theme' ); ?>">
 		<?php wp_nav_menu( array( 'theme_location' => 'footer', 'container' => false, 'fallback_cb' => 'sally_theme_footer_menu_fallback' ) ); ?>
