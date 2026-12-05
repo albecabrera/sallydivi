@@ -13,6 +13,7 @@ Existing pages contain Divi 5 blocks. This theme does not yet convert or render 
 - `style.css`: theme metadata and frontend styles.
 - `theme.json`: block-editor palette, typography, spacing and layout settings.
 - `inc/migration.php`: experimental no-write conversion helpers.
+- `tools/divi-inventory.php`: read-only JSON inventory of published pages and Divi blocks.
 - `tests/theme-smoke.sh`: local WordPress smoke checks. The test bootstrap selects this theme only for the WP-CLI process; it does not activate the theme or change the database.
 - `tools/preview.sh`: reproducible isolated preview setup and local server.
 - `tests/preview-isolation.sh`: verifies symlink refusal, resource-collision safety, copied configuration, isolated credentials, writable editing, localhost HTTP, network/mail restrictions and SIGTERM cleanup.
@@ -29,5 +30,13 @@ wp-content/themes/sally_theme/tools/preview.sh serve
 ```
 
 Open the printed `http://127.0.0.1:8787` address. Stop it with `Ctrl-C` or `SIGTERM`; cleanup is bounded and removes only resources owned by that run. The workflow requires the existing `xampp-php` and `xampp-mariadb` containers, host PHP with `mysqli` and `rsync`, and a free port; override the defaults with `SALLY_PHP_CONTAINER`, `SALLY_DB_CONTAINER`, or `SALLY_PREVIEW_PORT`. It never activates `sally_theme` on the source site and does not perform migration or content conversion.
+
+To inspect published pages without changing their content, run:
+
+```sh
+docker exec xampp-php wp --allow-root --path=/var/www/html/sallydivi --skip-plugins --skip-themes eval-file /var/www/html/sallydivi/wp-content/themes/sally_theme/tools/divi-inventory.php
+```
+
+Append a published page ID to inspect one page. Conversion acceptance does not guarantee visual fidelity.
 
 Content and media are maintained in WordPress. Menus, the logo and background color are configured through the WordPress admin. The new menu locations must be assigned after activation in an isolated test site.
