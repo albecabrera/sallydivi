@@ -24,18 +24,39 @@ if ( 'success' === $stage ) {
 	$actual_backup = get_post_meta( 987550606, SALLY_PREVIEW_ABOUT_BACKUP_META, true );
 	$actual_source = '' !== (string) $actual_backup ? $actual_backup : $actual_post->post_content;
 	$actual = sally_preview_about_report( 987550606, 'ueber-uns', $actual_source );
-	if ( is_wp_error( $actual ) || 935 !== count( $actual['warnings'] ) || 'unverified' !== $actual['parity'] || false === strpos( wp_json_encode( $actual['warnings'] ), 'sally_about_reviewed_empty_code_omitted' ) || false === strpos( wp_json_encode( $actual['warnings'] ), 'sally_about_reviewed_button_no_destination' ) ) { $fail( 'Reviewed About report did not preserve all 935 warnings.' ); }
+	if ( is_wp_error( $actual ) || 981 !== count( $actual['warnings'] ) || 'unverified' !== $actual['parity'] || false === strpos( wp_json_encode( $actual['warnings'] ), 'sally_about_reviewed_empty_code_omitted' ) || false === strpos( wp_json_encode( $actual['warnings'] ), 'sally_about_reviewed_button_no_destination' ) ) { $fail( 'Reviewed About report did not preserve all 981 warnings.' ); }
 	$result = sally_preview_about_migrate();
 	if ( is_wp_error( $result ) || 'migrated' !== $result['status'] ) { $fail( 'Valid disposable-fixture migration failed.' ); }
 	$backup = get_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, true );
 	if ( $backup !== $before['content'] || hash( 'sha256', $backup ) !== json_decode( get_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, true ), true )['original_hash'] || false === strpos( get_post( $id )->post_content, 'Quotes' ) ) { $fail( 'Exact quote/backslash backup or migrated content did not round-trip.' ); }
 	$again = sally_preview_about_migrate(); if ( is_wp_error( $again ) || 'already_migrated' !== $again['status'] ) { $fail( 'Migration was not idempotent: ' . ( is_wp_error( $again ) ? $again->get_error_code() : wp_json_encode( $again ) ) ); }
+	$upgraded_content = get_post( $id )->post_content; $original_backup = $backup;
+	$old_content = '<!-- wp:paragraph --><p>Old reviewed draft</p><!-- /wp:paragraph -->';
+	wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $old_content ) ), true );
+	$old_record = array( 'original_hash' => hash( 'sha256', $original_backup ), 'migrated_hash' => hash( 'sha256', $old_content ) );
+	update_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, wp_json_encode( $old_record ) );
+	sally_preview_about_clear_caches( array( $id ) );
+	$upgrade = sally_preview_about_migrate();
+	if ( is_wp_error( $upgrade ) || 'migrated' !== $upgrade['status'] || get_post( $id )->post_content !== $upgraded_content || get_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, true ) !== $original_backup || hash( 'sha256', $upgraded_content ) !== json_decode( get_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, true ), true )['migrated_hash'] ) { $fail( 'Stale intact reviewed version was not upgraded from retained backup.' ); }
+	$again = sally_preview_about_migrate(); if ( is_wp_error( $again ) || 'already_migrated' !== $again['status'] ) { $fail( 'Upgraded About version was not idempotent.' ); }
 } elseif ( 'edit' === $stage || 'tamper' === $stage ) {
 	if ( is_wp_error( sally_preview_about_migrate() ) ) { $fail( 'Fixture migration failed.' ); }
 	if ( 'edit' === $stage ) { wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => '<p>Human edit</p>' ) ), true ); $expected = 'sally_preview_about_changed'; } else { update_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, 'tampered backup' ); $expected = 'sally_preview_about_invalid_metadata'; }
 	sally_preview_about_clear_caches( array( $id ) );
 	$snapshot = array( get_post( $id )->post_content, get_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, true ), get_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, true ) );
 	$result = sally_preview_about_migrate(); if ( ! is_wp_error( $result ) || $expected !== $result->get_error_code() || $snapshot !== array( get_post( $id )->post_content, get_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, true ), get_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, true ) ) ) { $fail( 'Edited or tampered state was not rejected without writes.' ); }
+} elseif ( in_array( $stage, array( 'upgrade_after_backup', 'upgrade_after_update' ), true ) ) {
+	if ( is_wp_error( sally_preview_about_migrate() ) ) { $fail( 'Could not seed previous migration for upgrade rollback.' ); }
+	$old_content = '<!-- wp:paragraph --><p>Old reviewed draft</p><!-- /wp:paragraph -->';
+	wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $old_content ) ), true );
+	$backup = get_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, true );
+	update_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, wp_json_encode( array( 'original_hash' => hash( 'sha256', $backup ), 'migrated_hash' => hash( 'sha256', $old_content ) ) ) );
+	sally_preview_about_clear_caches( array( $id ) );
+	$snapshot = array( get_post( $id )->post_content, get_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, true ), get_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, true ) );
+	putenv( 'SALLY_THEME_PREVIEW_MIGRATION_FAIL=' . substr( $stage, strlen( 'upgrade_' ) ) );
+	$result = sally_preview_about_migrate(); putenv( 'SALLY_THEME_PREVIEW_MIGRATION_FAIL' );
+	wp_cache_delete( 'page', 'counts' );
+	if ( ! is_wp_error( $result ) || 'sally_preview_about_injected_failure' !== $result->get_error_code() || $before_count !== wp_count_posts( 'page' )->publish || $snapshot !== array( get_post( $id )->post_content, get_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, true ), get_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, true ) ) ) { $fail( 'Upgrade rollback failed to restore exact old content, backup, metadata, or counts.' ); }
 } else {
 	putenv( 'SALLY_THEME_PREVIEW_MIGRATION_FAIL=' . $stage );
 	$result = sally_preview_about_migrate();

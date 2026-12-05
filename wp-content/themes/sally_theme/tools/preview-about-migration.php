@@ -85,17 +85,18 @@ function sally_preview_about_page_state( $slug, $post_id ) {
 	$record_raw = get_post_meta( $post_id, SALLY_PREVIEW_ABOUT_HASH_META, true );
 	if ( ( false !== $backup && '' !== $backup && ! is_string( $backup ) ) || ( false !== $record_raw && '' !== $record_raw && ! is_string( $record_raw ) ) ) { return sally_preview_about_fail( 'Migration metadata is malformed; refusing to write.', 'sally_preview_about_invalid_metadata' ); }
 	if ( ( '' !== (string) $backup ) !== ( '' !== (string) $record_raw ) ) { return sally_preview_about_fail( 'Migration metadata is incomplete; refusing to write.', 'sally_preview_about_incomplete_backup' ); }
-	if ( '' !== (string) $backup ) {
+	$has_backup = '' !== (string) $backup;
+	if ( $has_backup ) {
 		$record = json_decode( $record_raw, true );
-		if ( ! is_array( $record ) || '' === (string) ( $record['migrated_hash'] ?? '' ) || '' === (string) ( $record['original_hash'] ?? '' ) || ! hash_equals( $record['original_hash'], hash( 'sha256', $backup ) ) ) { return sally_preview_about_fail( 'Migration backup does not match its recorded hash; refusing recovery write.', 'sally_preview_about_invalid_metadata' ); }
-		if ( hash_equals( $record['migrated_hash'], $current_hash ) ) { return array( 'status' => 'already_migrated', 'page' => array( 'id' => (int) $post_id, 'slug' => $slug ), 'original_hash' => $record['original_hash'] ); }
-		if ( ! hash_equals( $record['original_hash'], $current_hash ) ) { return sally_preview_about_fail( 'Target page changed after migration; refusing to overwrite it.', 'sally_preview_about_changed' ); }
+		if ( ! is_array( $record ) || ! is_string( $record['migrated_hash'] ?? null ) || ! preg_match( '/^[a-f0-9]{64}$/D', $record['migrated_hash'] ) || ! is_string( $record['original_hash'] ?? null ) || ! hash_equals( $record['original_hash'], hash( 'sha256', $backup ) ) ) { return sally_preview_about_fail( 'Migration backup does not match its recorded hash; refusing recovery write.', 'sally_preview_about_invalid_metadata' ); }
+		if ( ! hash_equals( $record['migrated_hash'], $current_hash ) && ! hash_equals( $record['original_hash'], $current_hash ) ) { return sally_preview_about_fail( 'Target page changed after migration; refusing to overwrite it.', 'sally_preview_about_changed' ); }
 		$original = $backup;
 	}
 	$report_slug = defined( 'SALLY_PREVIEW_ABOUT_MIGRATION_TEST' ) ? SALLY_PREVIEW_ABOUT_SLUG : $slug;
 	$report = sally_preview_about_report( $post_id, $report_slug, $original );
 	if ( is_wp_error( $report ) ) { return $report; }
-	return array( 'status' => 'ready', 'page' => array( 'id' => (int) $post_id, 'slug' => $slug ), 'original' => $original, 'original_hash' => hash( 'sha256', $original ), 'content' => $report['content'], 'report' => $report );
+	if ( $has_backup && hash_equals( $record['migrated_hash'], $current_hash ) && hash_equals( hash( 'sha256', $report['content'] ), $current_hash ) ) { return array( 'status' => 'already_migrated', 'page' => array( 'id' => (int) $post_id, 'slug' => $slug ), 'original_hash' => $record['original_hash'] ); }
+	return array( 'status' => 'ready', 'page' => array( 'id' => (int) $post_id, 'slug' => $slug ), 'original' => $original, 'original_hash' => hash( 'sha256', $original ), 'content' => $report['content'], 'report' => $report, 'has_backup' => $has_backup, 'expected_current_hash' => $current_hash );
 }
 
 function sally_preview_about_migrate() {
@@ -127,10 +128,12 @@ function sally_preview_about_migrate() {
 	try {
 		foreach ( $pending as $slug => $target ) {
 			$id = (int) $target['page']['id'];
-			if ( false === add_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, wp_slash( $target['original'] ), true ) || hash( 'sha256', (string) get_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, true ) ) !== $target['original_hash'] ) { return $abort( 'Could not create an exact original-content backup.', 'sally_preview_about_backup_failed' ); }
+			if ( ! hash_equals( $target['expected_current_hash'], hash( 'sha256', (string) get_post( $id )->post_content ) ) ) { return $abort( 'Target page changed before update.', 'sally_preview_about_changed' ); }
+			if ( ! $target['has_backup'] && false === add_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, wp_slash( $target['original'] ), true ) ) { return $abort( 'Could not create an exact original-content backup.', 'sally_preview_about_backup_failed' ); }
+			if ( hash( 'sha256', (string) get_post_meta( $id, SALLY_PREVIEW_ABOUT_BACKUP_META, true ) ) !== $target['original_hash'] ) { return $abort( 'Original backup changed before update.', 'sally_preview_about_backup_failed' ); }
 			if ( sally_preview_about_injected_failure( 'after_backup' ) ) { return $abort( 'Injected preview migration failure after backup.', 'sally_preview_about_injected_failure' ); }
 			$record = wp_json_encode( array( 'original_hash' => $target['original_hash'], 'migrated_hash' => hash( 'sha256', $target['content'] ) ) );
-			if ( false === add_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, $record, true ) ) { return $abort( 'Could not create migration metadata.', 'sally_preview_about_backup_failed' ); }
+			if ( $target['has_backup'] ? false === update_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, $record ) : false === add_post_meta( $id, SALLY_PREVIEW_ABOUT_HASH_META, $record, true ) ) { return $abort( 'Could not record migration metadata.', 'sally_preview_about_backup_failed' ); }
 			$updated = wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $target['content'] ) ), true );
 			if ( is_wp_error( $updated ) || false === $updated ) { return $abort( 'Could not update the preview page.', 'sally_preview_about_update_failed' ); }
 			if ( sally_preview_about_injected_failure( 'after_update' ) ) { return $abort( 'Injected preview migration failure after update.', 'sally_preview_about_injected_failure' ); }
