@@ -1,0 +1,16 @@
+# sally_theme
+
+A standalone WordPress theme using the native block editor, media library, menus and custom logo. This is an early foundation, not a replacement for the existing Divi site.
+
+## Important migration warning
+
+Existing pages contain Divi 5 blocks. This theme does not yet convert or render them faithfully; activating it would change or break the existing website. Do not activate it on the existing site until migration and isolated verification are complete.
+
+## Structure
+
+- `functions.php`: WordPress integration and registered features.
+- `header.php`, `footer.php`, `index.php`: theme templates.
+- `style.css`: theme metadata and frontend styles.
+- `tests/theme-smoke.sh`: local WordPress smoke checks.
+
+Content and media are maintained in WordPress. Menus and the logo are configured through the WordPress admin. The new menu locations must be assigned after activation in an isolated test site.
