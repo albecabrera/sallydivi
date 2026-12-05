@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 2,
+  "settings": {
+    "appearanceTools": true,
+    "color": {
+      "custom": true,
+      "palette": [
+        { "slug": "accent", "color": "#b48e95", "name": "Accent" },
+        { "slug": "accent-light", "color": "#c6a3aa", "name": "Light accent" },
+        { "slug": "text", "color": "#2b2b2b", "name": "Text" },
+        { "slug": "soft", "color": "#fdf8f9", "name": "Soft background" },
+        { "slug": "white", "color": "#ffffff", "name": "White" }
+      ]
+    },
+    "layout": { "contentSize": "800px", "wideSize": "1200px" },
+    "spacing": { "units": ["px", "rem", "em", "%", "vw", "vh"] },
+    "typography": { "fluid": true, "lineHeight": true }
+  }
+}

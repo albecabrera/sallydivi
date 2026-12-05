@@ -11,6 +11,7 @@ Existing pages contain Divi 5 blocks. This theme does not yet convert or render 
 - `functions.php`: WordPress integration and registered features.
 - `header.php`, `footer.php`, `index.php`: theme templates.
 - `style.css`: theme metadata and frontend styles.
+- `theme.json`: block-editor palette, typography, spacing and layout settings.
 - `tests/theme-smoke.sh`: local WordPress smoke checks.
 
 Content and media are maintained in WordPress. Menus and the logo are configured through the WordPress admin. The new menu locations must be assigned after activation in an isolated test site.
