@@ -1,0 +1,9 @@
+# Sally Arithmetic CAPTCHA
+
+Local arithmetic challenge for the two contact forms created by the Sally Divi-to-WPForms migration. Keep this standalone plugin active alongside WPForms Lite; it does not depend on the active theme. Activate it **only after verifying the isolated preview**. Do not activate the replacement theme or migrate forms on the original site during testing.
+
+The plugin applies only to WPForms posts whose `_sally_simple_contact_source_hash` matches one of the two reviewed source-block hashes embedded in the plugin. If the source forms change, review and update this allowlist along with the migration; a random marker is not sufficient. It renders a visible addition question and verifies the answer on the server before WPForms sends notifications. A cryptographically random, form-bound token expires after ten minutes and can be claimed only once, including after a wrong answer. No visitor identity, email address, or answer is stored; challenge records are pruned hourly by WP-Cron when scheduled tasks run. WPForms' own time limit remains enabled as an additional, separate check.
+
+**Important:** Deactivating this plugin disables the arithmetic check. Before publishing, verify that it is active, both migrated forms actually render the challenge, an invalid/missing answer is rejected without sending mail, and a valid answer reaches the intercepted notification path. This is not a claim of visual parity with Divi's original CAPTCHA or proof of browser behavior.
+
+Run `sh wp-content/plugins/sally-arithmetic-captcha/tests/captcha-smoke.sh` in the project root. The script refuses to synchronize or write before proving clone ownership, clone database credentials, and source-database access denial. It only copies the plugin and its test into the isolated preview, then intercepts outgoing mail during public WPForms process checks. It does not activate the plugin on the original site. No build is needed.
