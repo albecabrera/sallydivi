@@ -10,6 +10,7 @@ function sally_theme_setup() {
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );
 	add_theme_support( 'custom-logo', array( 'flex-width' => true, 'flex-height' => true ) );
+	add_theme_support( 'custom-background', array( 'default-color' => 'ffffff' ) );
 	add_theme_support( 'responsive-embeds' );
 	add_theme_support( 'wp-block-styles' );
 	add_theme_support( 'align-wide' );
