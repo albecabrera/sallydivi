@@ -26,8 +26,18 @@ function sally_theme_setup() {
 }
 add_action( 'after_setup_theme', 'sally_theme_setup' );
 
+require_once get_template_directory() . '/inc/customizer.php';
+
 function sally_theme_assets() {
 	$path = get_template_directory() . '/style.css';
 	wp_enqueue_style( 'sally-theme', get_stylesheet_uri(), array(), (string) filemtime( $path ) );
+	wp_add_inline_style( 'sally-theme', ':root { --sally-accent: ' . esc_attr( sally_theme_get_accent_color() ) . '; }' );
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_assets' );
+
+function sally_theme_editor_assets() {
+	wp_register_style( 'sally-theme-editor-accent', false, array( 'wp-edit-blocks' ), '1' );
+	wp_enqueue_style( 'sally-theme-editor-accent' );
+	wp_add_inline_style( 'sally-theme-editor-accent', '.editor-styles-wrapper { --sally-accent: ' . esc_attr( sally_theme_get_accent_color() ) . '; }' );
+}
+add_action( 'enqueue_block_editor_assets', 'sally_theme_editor_assets' );
