@@ -4,7 +4,7 @@ A standalone WordPress theme using the native block editor, media library, menus
 
 ## Important migration warning
 
-Existing pages contain Divi 5 blocks. This theme does not yet convert or render them faithfully; activating it would change or break the existing website. Do not activate it on the existing site until migration and isolated verification are complete. `inc/migration.php` contains an experimental, read-only converter for unstyled Divi text only; it rejects other Divi modules and is not a site migration tool.
+Existing pages contain Divi 5 blocks. This theme does not yet convert or render them faithfully; activating it would change or break the existing website. Do not activate it on the existing site until migration and isolated verification are complete. `inc/migration.php` contains an experimental, read-only converter for simple unstyled Divi text, images, buttons, and placeholders; it rejects unsupported modules and styling and is not a site migration tool.
 
 ## Structure
 
@@ -14,5 +14,20 @@ Existing pages contain Divi 5 blocks. This theme does not yet convert or render 
 - `theme.json`: block-editor palette, typography, spacing and layout settings.
 - `inc/migration.php`: experimental no-write conversion helpers.
 - `tests/theme-smoke.sh`: local WordPress smoke checks. The test bootstrap selects this theme only for the WP-CLI process; it does not activate the theme or change the database.
+- `tools/preview.sh`: reproducible isolated preview setup and local server.
+- `tests/preview-isolation.sh`: verifies symlink refusal, resource-collision safety, copied configuration, isolated credentials, writable editing, localhost HTTP, network/mail restrictions and SIGTERM cleanup.
+
+## Safe local preview
+
+This is a prerequisite for migration, not activation on the existing site. It copies the WordPress tree and uploads into a private temporary directory, refusing source symlinks and excluding only operational `.codegraph`/`.git` trees. It dumps the current database into a uniquely named temporary database, creates a unique database user granted only that database, rewrites only the copied `wp-config.php`, and serves the copy through a Docker PHP container published only on `127.0.0.1`. The private clone forces `sally_theme`, is read/write for admin-style editing and uploads, blocks WordPress HTTP/mail APIs, disables cron, and disables common PHP socket/cURL/process functions plus remote URL fopen. This is not a complete host/container firewall; do not treat it as a general network sandbox. Temporary data, credentials, database user, and database are removed on exit; ownership is recorded only after successful creation, so collisions cannot remove existing resources. Credentials and cloned content are not printed.
+
+From the repository root:
+
+```sh
+wp-content/themes/sally_theme/tests/preview-isolation.sh
+wp-content/themes/sally_theme/tools/preview.sh serve
+```
+
+Open the printed `http://127.0.0.1:8787` address. Stop it with `Ctrl-C` or `SIGTERM`; cleanup is bounded and removes only resources owned by that run. The workflow requires the existing `xampp-php` and `xampp-mariadb` containers, host PHP with `mysqli` and `rsync`, and a free port; override the defaults with `SALLY_PHP_CONTAINER`, `SALLY_DB_CONTAINER`, or `SALLY_PREVIEW_PORT`. It never activates `sally_theme` on the source site and does not perform migration or content conversion.
 
 Content and media are maintained in WordPress. Menus, the logo and background color are configured through the WordPress admin. The new menu locations must be assigned after activation in an isolated test site.
