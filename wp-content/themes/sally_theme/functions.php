@@ -60,6 +60,16 @@ function sally_theme_footer_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_footer_assets' );
 
+function sally_theme_about_assets() {
+	if ( ! is_page( 'ueber-uns' ) ) {
+		return;
+	}
+
+	$path = get_template_directory() . '/assets/about.css';
+	wp_enqueue_style( 'sally-theme-about', get_template_directory_uri() . '/assets/about.css', array( 'sally-theme' ), (string) filemtime( $path ) );
+}
+add_action( 'wp_enqueue_scripts', 'sally_theme_about_assets' );
+
 function sally_theme_services_assets() {
 	if ( ! is_page( 'services' ) ) {
 		return;
@@ -81,7 +91,7 @@ function sally_theme_offer_pages_assets() {
 add_action( 'wp_enqueue_scripts', 'sally_theme_offer_pages_assets' );
 
 function sally_theme_target_page_body_classes( $classes ) {
-	foreach ( array( 'home', 'onlinekurs', 'wechseljahrecoaching' ) as $slug ) {
+	foreach ( array( 'home', 'onlinekurs', 'wechseljahrecoaching', 'ueber-uns' ) as $slug ) {
 		if ( is_page( $slug ) ) {
 			$class = sanitize_html_class( 'page-' . $slug );
 			if ( ! in_array( $class, $classes, true ) ) {
