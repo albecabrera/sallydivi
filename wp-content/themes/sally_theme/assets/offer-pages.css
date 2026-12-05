@@ -1,0 +1,105 @@
+/* Bounded native-block presentation for the editable offer-page drafts. */
+body.page-onlinekurs .sally-divi-placeholder,
+body.page-wechseljahrecoaching .sally-divi-placeholder {
+	--sally-offer-content-width: 1180px;
+	--sally-offer-gutter: clamp(20px, 5vw, 72px);
+	--sally-offer-surface: #f7f4f4;
+	--sally-offer-accent: var(--sally-accent, #c49a9a);
+	box-sizing: border-box;
+	width: 100%;
+	color: #171717;
+	font-family: Roboto, Helvetica, Arial, sans-serif;
+}
+
+body.page-onlinekurs .sally-divi-section,
+body.page-wechseljahrecoaching .sally-divi-section {
+	box-sizing: border-box;
+	width: 100%;
+	padding: clamp(42px, 7vw, 96px) 0;
+}
+
+body.page-onlinekurs .sally-divi-section:nth-child(even),
+body.page-wechseljahrecoaching .sally-divi-section:nth-child(even) {
+	background: var(--sally-offer-surface);
+}
+
+body.page-onlinekurs .sally-divi-row,
+body.page-wechseljahrecoaching .sally-divi-row {
+	box-sizing: border-box;
+	display: flex;
+	align-items: stretch;
+	gap: clamp(20px, 4vw, 64px);
+	width: min(var(--sally-offer-content-width), calc(100% - (2 * var(--sally-offer-gutter))));
+	max-width: var(--sally-offer-content-width);
+	margin-inline: auto;
+}
+
+body.page-onlinekurs .sally-divi-column,
+body.page-wechseljahrecoaching .sally-divi-column {
+	box-sizing: border-box;
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+body.page-onlinekurs .sally-divi-column > .wp-block-image,
+body.page-wechseljahrecoaching .sally-divi-column > .wp-block-image {
+	margin: 0;
+}
+
+body.page-onlinekurs .sally-divi-column img,
+body.page-wechseljahrecoaching .sally-divi-column img {
+	display: block;
+	width: 100%;
+	height: auto;
+	object-fit: cover;
+}
+
+body.page-onlinekurs .sally-divi-column h1,
+body.page-onlinekurs .sally-divi-column h2,
+body.page-onlinekurs .sally-divi-column h3,
+body.page-wechseljahrecoaching .sally-divi-column h1,
+body.page-wechseljahrecoaching .sally-divi-column h2,
+body.page-wechseljahrecoaching .sally-divi-column h3 {
+	margin-top: 0;
+	line-height: 1.2;
+}
+
+body.page-onlinekurs .sally-divi-column p,
+body.page-wechseljahrecoaching .sally-divi-column p {
+	line-height: 1.7;
+}
+
+body.page-onlinekurs .sally-divi-column .wp-block-button,
+body.page-wechseljahrecoaching .sally-divi-column .wp-block-button {
+	margin-top: 1.5rem;
+}
+
+body.page-onlinekurs .sally-divi-column .wp-block-button__link,
+body.page-wechseljahrecoaching .sally-divi-column .wp-block-button__link {
+	border-radius: 999px;
+	background: var(--sally-offer-accent);
+	box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+	transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+body.page-onlinekurs .sally-divi-column .wp-block-button__link:hover,
+body.page-onlinekurs .sally-divi-column .wp-block-button__link:focus-visible,
+body.page-wechseljahrecoaching .sally-divi-column .wp-block-button__link:hover,
+body.page-wechseljahrecoaching .sally-divi-column .wp-block-button__link:focus-visible {
+	background: #fff;
+	color: #171717;
+	transform: translateY(-1px);
+}
+
+@media (max-width: 767px) {
+	body.page-onlinekurs .sally-divi-row,
+	body.page-wechseljahrecoaching .sally-divi-row {
+		flex-direction: column;
+		width: min(100% - 40px, var(--sally-offer-content-width));
+	}
+
+	body.page-onlinekurs .sally-divi-section,
+	body.page-wechseljahrecoaching .sally-divi-section {
+		padding: 48px 0;
+	}
+}

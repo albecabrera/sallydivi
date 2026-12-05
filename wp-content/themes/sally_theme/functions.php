@@ -70,6 +70,16 @@ function sally_theme_services_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_services_assets' );
 
+function sally_theme_offer_pages_assets() {
+	if ( ! is_page( array( 'onlinekurs', 'wechseljahrecoaching' ) ) ) {
+		return;
+	}
+
+	$path = get_template_directory() . '/assets/offer-pages.css';
+	wp_enqueue_style( 'sally-theme-offer-pages', get_template_directory_uri() . '/assets/offer-pages.css', array( 'sally-theme' ), (string) filemtime( $path ) );
+}
+add_action( 'wp_enqueue_scripts', 'sally_theme_offer_pages_assets' );
+
 function sally_theme_editor_assets() {
 	wp_register_style( 'sally-theme-editor-accent', false, array( 'wp-edit-blocks' ), '1' );
 	wp_enqueue_style( 'sally-theme-editor-accent' );
