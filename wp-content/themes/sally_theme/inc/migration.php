@@ -25,7 +25,24 @@ function sally_theme_convert_divi_content( $content ) {
 function sally_theme_convert_divi_blocks( $blocks ) {
 	foreach ( $blocks as &$block ) {
 		$name = $block['blockName'];
-		if ( 'divi/text' === $name ) {
+		if ( 'divi/placeholder' === $name && empty( $block['attrs'] ) ) {
+			foreach ( $block['innerContent'] as $fragment ) {
+				if ( null !== $fragment && '' !== trim( $fragment ) ) {
+					return new WP_Error( 'unsupported_divi_block', 'Divi placeholder contains unstructured content.' );
+				}
+			}
+			$children = sally_theme_convert_divi_blocks( $block['innerBlocks'] );
+			if ( is_wp_error( $children ) ) {
+				return $children;
+			}
+			$block = array(
+				'blockName'    => 'core/group',
+				'attrs'        => array(),
+				'innerBlocks'  => $children,
+				'innerHTML'    => '<div class="wp-block-group"></div>',
+				'innerContent' => array_merge( array( '<div class="wp-block-group">' ), array_fill( 0, count( $children ), null ), array( '</div>' ) ),
+			);
+		} elseif ( 'divi/text' === $name ) {
 			$value = $block['attrs']['content']['innerContent']['desktop']['value'] ?? null;
 			$attrs = $block['attrs'];
 			$plain_attrs = array( 'content' => array( 'innerContent' => array( 'desktop' => array( 'value' => $value ) ) ) );
