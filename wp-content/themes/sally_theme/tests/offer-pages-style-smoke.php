@@ -36,4 +36,33 @@ if ( false === strpos( $functions, "return;" ) ) {
 if ( false === strpos( $functions, "array( 'sally-theme' )" ) ) {
     $fail( 'Offer-page stylesheet must depend on the base theme stylesheet.' );
 }
+
+if ( function_exists( 'get_body_class' ) && class_exists( 'WP_Query' ) ) {
+    foreach ( array( 'onlinekurs', 'wechseljahrecoaching' ) as $slug ) {
+        $query = new WP_Query( array( 'pagename' => $slug, 'post_type' => 'page', 'post_status' => 'publish' ) );
+        if ( ! $query->have_posts() ) {
+            $fail( 'Published offer page was not found: ' . $slug );
+        }
+        $GLOBALS['wp_query'] = $query;
+        $GLOBALS['wp_the_query'] = $query;
+        $classes = get_body_class();
+        if ( ! in_array( 'page-' . $slug, $classes, true ) || false === strpos( $css, 'body.page-' . $slug . ' ' ) ) {
+            $fail( 'Offer body class does not match scoped selectors: ' . $slug );
+        }
+    }
+
+    $query = new WP_Query( array( 'pagename' => 'services', 'post_type' => 'page', 'post_status' => 'publish' ) );
+    if ( ! $query->have_posts() ) {
+        $fail( 'Unrelated Services page was not found.' );
+    }
+    $GLOBALS['wp_query'] = $query;
+    $GLOBALS['wp_the_query'] = $query;
+    $classes = get_body_class();
+    foreach ( array( 'page-onlinekurs', 'page-wechseljahrecoaching' ) as $class ) {
+        if ( in_array( $class, $classes, true ) ) {
+            $fail( 'Offer body class leaked onto unrelated page: ' . $class );
+        }
+    }
+    wp_reset_postdata();
+}
 echo "Offer-page style smoke passed\n";

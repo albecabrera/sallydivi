@@ -80,6 +80,31 @@ function sally_theme_offer_pages_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_offer_pages_assets' );
 
+function sally_theme_target_page_body_classes( $classes ) {
+	foreach ( array( 'home', 'onlinekurs', 'wechseljahrecoaching' ) as $slug ) {
+		if ( is_page( $slug ) ) {
+			$class = sanitize_html_class( 'page-' . $slug );
+			if ( ! in_array( $class, $classes, true ) ) {
+				$classes[] = $class;
+			}
+			break;
+		}
+	}
+
+	return $classes;
+}
+add_filter( 'body_class', 'sally_theme_target_page_body_classes' );
+
+function sally_theme_home_assets() {
+	if ( ! is_page( 'home' ) ) {
+		return;
+	}
+
+	$path = get_template_directory() . '/assets/home.css';
+	wp_enqueue_style( 'sally-theme-home', get_template_directory_uri() . '/assets/home.css', array( 'sally-theme' ), (string) filemtime( $path ) );
+}
+add_action( 'wp_enqueue_scripts', 'sally_theme_home_assets' );
+
 function sally_theme_editor_assets() {
 	wp_register_style( 'sally-theme-editor-accent', false, array( 'wp-edit-blocks' ), '1' );
 	wp_enqueue_style( 'sally-theme-editor-accent' );
