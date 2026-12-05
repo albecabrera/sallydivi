@@ -7,9 +7,9 @@ TEST=/var/www/html/preview/wp-content/themes/sally_theme/tests/divi-page-draft.p
 REQ=/var/www/html/preview/wp-content/themes/sally_theme/tests/preview-bootstrap.php
 run() { docker exec "$CONTAINER" wp --allow-root --path="$WP_PATH" --skip-plugins --require="$REQ" "$@"; }
 run eval-file "$TEST"
-for id in 987550703 987550700; do
+for id in 987550703 987550700 987550606; do
   output=$(run eval-file "$SCRIPT" "$id")
-  printf '%s\n' "$output" | tail -n 1 | php -r '$j=json_decode(trim(stream_get_contents(STDIN)),true); if(!is_array($j)||$j["mode"]!=="draft"||empty($j["content"])||empty($j["page"]["id"])||empty($j["page"]["slug"])||!isset($j["manifest"]["text"])||!isset($j["manifest"]["links"])) exit(1); echo $j["page"]["slug"]."-json-ok\n";'
+  printf '%s\n' "$output" | tail -n 1 | php -r '$j=json_decode(trim(stream_get_contents(STDIN)),true); if(!is_array($j)||!in_array($j["mode"],["draft","partial"],true)||empty($j["content"])||empty($j["page"]["id"])||empty($j["page"]["slug"])||!isset($j["manifest"]["text"])||!isset($j["manifest"]["links"])) exit(1); if($j["page"]["id"]===987550606&&($j["mode"]!=="partial"||empty($j["errors"]))) exit(1); echo $j["page"]["slug"]."-json-ok\n";'
 done
 set +e
 error=$(run eval-file "$SCRIPT" 987550596 2>&1)
