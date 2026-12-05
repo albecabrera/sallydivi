@@ -14,6 +14,7 @@ preview_root=''
 database=''
 database_user=''
 database_password=''
+preview_marker=''
 database_owned=0
 database_user_owned=0
 server_owned=0
@@ -66,7 +67,7 @@ prepare() {
 	preview_root="$log_dir/site"
 	nonce=$(od -An -N8 -tx1 /dev/urandom | tr -d '[:space:]')
 	database="${SALLY_PREVIEW_DATABASE:-sally_preview_${nonce}_$$}"
-	database_user="sally_p_${nonce}_$$"
+	database_user="${SALLY_PREVIEW_DATABASE_USER:-sally_p_${nonce}_$$}"
 	database_password=$(od -An -N24 -tx1 /dev/urandom | tr -d '[:space:]')
 	mkdir -p "$preview_root"
 
@@ -100,6 +101,9 @@ prepare() {
 	source_database=$(docker exec "$PHP_CONTAINER" wp --allow-root --path=/var/www/html/sallydivi config get DB_NAME --type=constant 2>"$log_dir/command.log") || fail
 	valid_identifier "$source_database" || fail
 	docker exec "$DB_CONTAINER" mariadb-dump -uroot "$source_database" >"$log_dir/site.sql" 2>"$log_dir/command.log" || fail
+	# The migration guard binds this proof to the fresh clone credentials and local URL.
+	preview_marker=$(php -r '[$database, $user, $url, $password] = array_slice($argv, 1); echo hash_hmac("sha256", $database . "|" . $user . "|" . $url, $password);' -- "$database" "$database_user" "http://127.0.0.1:$PORT" "$database_password") || fail
+	[ "${#preview_marker}" -eq 64 ] || fail
 	docker exec -i "$DB_CONTAINER" mariadb -uroot "$database" <"$log_dir/site.sql" >"$log_dir/import.log" 2>&1 || fail
 
 	# Rewrite only the copied configuration; the source wp-config.php is never written.
@@ -130,7 +134,8 @@ $config = replace_define($config, 'DB_USER', $database_user);
 $config = replace_define($config, 'DB_PASSWORD', $database_password);
 $config = replace_define($config, 'DB_HOST', 'mariadb');
 $config = replace_define($config, 'WP_CACHE', false);
-$config = replace_define($config, 'WPCACHEHOME', dirname($config_path) . '/wp-content/plugins/wp-super-cache/');
+$config = replace_define($config, 'WPCACHEHOME', '/var/www/html/preview/wp-content/plugins/wp-super-cache/');
+$config = replace_define($config, 'DISABLE_WP_CRON', true);
 foreach (array('WP_HOME', 'WP_SITEURL') as $name) {
     $config = preg_replace('/define\s*\(\s*[\'\"]' . preg_quote($name, '/') . '[\'\"]\s*,.*?\);/s', '', $config, -1, $count);
     if (null === $config || $count > 1) {
@@ -142,7 +147,7 @@ $position = strpos($config, $marker);
 if (false === $position) {
     exit(1);
 }
-$settings = "define( 'WP_HOME', 'http://127.0.0.1:" . (int) $port . "' );\ndefine( 'WP_SITEURL', 'http://127.0.0.1:" . (int) $port . "' );\ndefine( 'WP_ENVIRONMENT_TYPE', 'local' );\ndefine( 'WP_HTTP_BLOCK_EXTERNAL', true );\ndefine( 'DISABLE_WP_CRON', true );\n";
+$settings = "define( 'WP_HOME', 'http://127.0.0.1:" . (int) $port . "' );\ndefine( 'WP_SITEURL', 'http://127.0.0.1:" . (int) $port . "' );\ndefine( 'WP_ENVIRONMENT_TYPE', 'local' );\ndefine( 'WP_HTTP_BLOCK_EXTERNAL', true );\n";
 $config = substr($config, 0, $position) . $settings . substr($config, $position);
 if (false === file_put_contents($config_path, $config)) {
     exit(1);
@@ -192,6 +197,8 @@ serve() {
 	network=$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{ $name }}{{end}}' "$PHP_CONTAINER")
 	image=$(docker inspect -f '{{.Config.Image}}' "$PHP_CONTAINER")
 	docker run --rm -d --name "$PREVIEW_CONTAINER" --network "$network" \
+		-e "SALLY_THEME_SOURCE_DATABASE=$source_database" \
+		-e "SALLY_THEME_PREVIEW_MARKER=$preview_marker" \
 		-p "127.0.0.1:$PORT:8080" -v "$preview_root:/var/www/html/preview:rw" \
 		-w /var/www/html/preview "$image" php \
 			-d allow_url_fopen=0 \
