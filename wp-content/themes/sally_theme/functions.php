@@ -60,6 +60,16 @@ function sally_theme_footer_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_footer_assets' );
 
+function sally_theme_services_assets() {
+	if ( ! is_page( 'services' ) ) {
+		return;
+	}
+
+	$path = get_template_directory() . '/assets/services.css';
+	wp_enqueue_style( 'sally-theme-services', get_template_directory_uri() . '/assets/services.css', array( 'sally-theme' ), (string) filemtime( $path ) );
+}
+add_action( 'wp_enqueue_scripts', 'sally_theme_services_assets' );
+
 function sally_theme_editor_assets() {
 	wp_register_style( 'sally-theme-editor-accent', false, array( 'wp-edit-blocks' ), '1' );
 	wp_enqueue_style( 'sally-theme-editor-accent' );

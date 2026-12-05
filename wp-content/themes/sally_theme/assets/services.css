@@ -1,0 +1,146 @@
+/* Native approximation of the published Services page layout. */
+.sally-divi-placeholder {
+	--sally-services-content-width: 1200px;
+	--sally-services-gutter: 5%;
+	--sally-services-accent: var(--sally-accent, #c49a9a);
+	width: 100%;
+	color: #000;
+	font-family: Roboto, Helvetica, Arial, sans-serif;
+}
+
+.sally-divi-section {
+	box-sizing: border-box;
+	width: 100%;
+}
+
+.sally-divi-section:first-child {
+	padding: 90px 0 40px;
+}
+
+.sally-divi-section:nth-child(2) {
+	padding: 20px 0 90px;
+	background: #f7f4f4;
+}
+
+.sally-divi-row {
+	box-sizing: border-box;
+	display: flex;
+	gap: 4%;
+	width: min(var(--sally-services-content-width), calc(100% - 10%));
+	max-width: 1200px;
+	margin-inline: auto;
+}
+
+.sally-divi-section:first-child .sally-divi-row {
+	display: block;
+}
+
+.sally-divi-column {
+	box-sizing: border-box;
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.sally-divi-section:nth-child(2) .sally-divi-column {
+	padding: 40px 30px;
+	background: #fff;
+	border-radius: 12px;
+	overflow: hidden;
+	text-align: center;
+}
+
+.sally-divi-column h1,
+.sally-divi-column h3 {
+	font-family: Roboto, Helvetica, Arial, sans-serif;
+	font-weight: 600;
+	line-height: 1.3em;
+	color: #000;
+}
+
+.sally-divi-column h1 {
+	margin: 0;
+	font-size: 48px;
+}
+
+.sally-divi-column h3 {
+	margin: 0 0 12px;
+	font-size: 28px;
+}
+
+.sally-divi-column p {
+	margin: 0 0 20px;
+	font-family: "Open Sans", Helvetica, Arial, sans-serif;
+	font-size: 14px;
+	line-height: 1.7em;
+}
+
+.sally-divi-section:first-child .sally-divi-column > p:first-child {
+	margin-bottom: 10px;
+	font-family: Roboto, Helvetica, Arial, sans-serif;
+	font-size: 18px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.sally-divi-section:first-child .sally-divi-column > p:last-child {
+	max-width: 760px;
+	margin-right: auto;
+	margin-left: auto;
+	text-align: center;
+}
+
+.sally-divi-column .wp-block-button {
+	margin: 25px auto 0;
+	text-align: center;
+}
+
+.sally-divi-column .wp-block-button__link {
+	box-sizing: border-box;
+	padding: 0.3em 20px;
+	border: 0;
+	border-radius: 15px;
+	background: var(--sally-services-accent);
+	box-shadow: 0 12px 18px -6px rgba(0, 0, 0, 0.3);
+	color: #fff;
+	font-family: Roboto, Helvetica, Arial, sans-serif;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color 200ms ease, color 200ms ease;
+}
+
+.sally-divi-column .wp-block-button__link:hover,
+.sally-divi-column .wp-block-button__link:focus-visible {
+	background: #fff;
+	color: #000;
+}
+
+@media (max-width: 767px) {
+	.sally-divi-section:first-child {
+		padding: 60px 0 30px;
+	}
+
+	.sally-divi-section:nth-child(2) {
+		padding: 20px 0 60px;
+	}
+
+	.sally-divi-row {
+		display: block;
+		width: min(90%, 1200px);
+	}
+
+	.sally-divi-section:nth-child(2) .sally-divi-column + .sally-divi-column {
+		margin-top: 20px;
+	}
+
+	.sally-divi-section:nth-child(2) .sally-divi-column {
+		padding: 30px 24px;
+	}
+
+	.sally-divi-column h1 {
+		font-size: clamp(32px, 9vw, 48px);
+	}
+
+	.sally-divi-column h3 {
+		font-size: 25px;
+	}
+}
