@@ -39,6 +39,6 @@ docker exec xampp-php wp --allow-root --path=/var/www/html/sallydivi --skip-plug
 
 Append a published page ID to inspect one page. Conversion acceptance does not guarantee visual fidelity.
 
-The Services migration tool is experimental and restricted to a verified isolated preview. Its `draft` mode is read-only and requires an original-content backup in that clone. It reports omitted Divi attributes; these warnings are not evidence of visual or functional parity. Do not use it to switch the source site.
+The Services migration tool is experimental and restricted to a verified isolated preview. Its `draft` mode is read-only and requires an original-content backup in that clone. `tools/divi-page-draft.php` provides read-only drafts for the published Hormonclub and Wechseljahrecoaching pages. Drafts report omitted Divi attributes; these warnings are not evidence of visual or functional parity. Do not use them to switch the source site.
 
 Content and media are maintained in WordPress. Menus, the logo and background color are configured through the WordPress admin. The new menu locations must be assigned after activation in an isolated test site.
