@@ -30,6 +30,12 @@ function sally_about_collect( $value, $path, &$warnings, $preserved ) {
 	sally_services_draft_warning( $warnings, $path );
 }
 
+function sally_about_code_empty( $block ) {
+	if ( array_keys( $block['attrs'] ) !== array( 'builderVersion' ) || ! is_string( $block['attrs']['builderVersion'] ?? null ) || ! empty( $block['innerBlocks'] ) ) { return false; }
+	foreach ( $block['innerContent'] as $fragment ) { if ( null !== $fragment && '' !== trim( (string) $fragment ) ) { return false; } }
+	return true;
+}
+
 function sally_about_html( $html, $path ) {
 	if ( ! is_string( $html ) || wp_kses_post( $html ) !== $html ) { return sally_about_error( 'About module contains unsafe HTML.', 'sally_about_unsafe_html', $path ); }
 	return $html;
@@ -84,14 +90,14 @@ function sally_about_blurb( $block, &$warnings, $path ) {
 	return sally_services_group( 'divi/column-inner', array(), $children );
 }
 
-function sally_about_header( $block, &$warnings, &$errors, $path ) {
+function sally_about_header( $block, &$warnings, &$errors, $path, $reviewed = false ) {
 	$children = array();
 	$title = sally_about_text( sally_about_value( $block, 'title' ), $path . '.attrs.title.innerContent.desktop.value' ); if ( is_wp_error( $title ) ) { return $title; }
 	if ( '' !== $title ) { $children[] = sally_about_leaf( 'core/heading', array( 'level' => 1 ), '<h1>' . esc_html( $title ) . '</h1>' ); }
 	$content = sally_about_value( $block, 'content' );
 	if ( is_string( $content ) && '' !== $content ) { $content = sally_about_html( sally_services_decode_divi_text( $content ), $path . '.attrs.content.innerContent.desktop.value' ); if ( is_wp_error( $content ) ) { return $content; } $children[] = sally_about_leaf( 'core/freeform', array(), $content ); }
 	$button = sally_about_value( $block, 'buttonOne' );
-	if ( is_array( $button ) && ! empty( $button['text'] ) ) { $url = $button['linkUrl'] ?? $button['url'] ?? ''; if ( ! sally_about_button_url_safe( $url ) ) { $errors[] = array( 'path' => $path . '.attrs.buttonOne.innerContent.desktop.value', 'code' => 'sally_about_unsafe_button', 'module' => 'divi/button' ); } else { $converted = sally_services_draft_convert( array( array( 'blockName' => 'divi/button', 'attrs' => array( 'button' => array( 'innerContent' => array( 'desktop' => array( 'value' => $button ) ) ) ), 'innerBlocks' => array(), 'innerContent' => array( null ) ) ), $warnings ); if ( is_wp_error( $converted ) ) { $errors[] = array( 'path' => $path . '.attrs.buttonOne.innerContent.desktop.value', 'code' => 'sally_about_unsafe_button', 'module' => 'divi/button' ); } else { $children[] = $converted[0]; } } }
+	if ( is_array( $button ) && ! empty( $button['text'] ) ) { $url = $button['linkUrl'] ?? $button['url'] ?? ''; if ( '' === $url && $reviewed ) { sally_services_draft_warning( $warnings, $path . '.attrs.buttonOne.innerContent.desktop.value', 'sally_about_reviewed_button_no_destination' ); sally_about_collect( $block['attrs'], $path . '.attrs', $warnings, array( $path . '.attrs.buttonOne.innerContent.desktop.value.text' ) ); $children[] = sally_about_leaf( 'core/paragraph', array(), '<p>' . esc_html( sally_services_decode_divi_text( (string) $button['text'] ) ) . '</p>' ); } elseif ( ! sally_about_button_url_safe( $url ) ) { $errors[] = array( 'path' => $path . '.attrs.buttonOne.innerContent.desktop.value', 'code' => 'sally_about_unsafe_button', 'module' => 'divi/button' ); } else { $converted = sally_services_draft_convert( array( array( 'blockName' => 'divi/button', 'attrs' => array( 'button' => array( 'innerContent' => array( 'desktop' => array( 'value' => $button ) ) ) ), 'innerBlocks' => array(), 'innerContent' => array( null ) ) ), $warnings ); if ( is_wp_error( $converted ) ) { $errors[] = array( 'path' => $path . '.attrs.buttonOne.innerContent.desktop.value', 'code' => 'sally_about_unsafe_button', 'module' => 'divi/button' ); } else { $children[] = $converted[0]; } } }
 	sally_about_collect( $block['attrs'], $path . '.attrs', $warnings, array( $path . '.attrs.title.innerContent.desktop.value', $path . '.attrs.content.innerContent.desktop.value', $path . '.attrs.buttonOne.innerContent.desktop.value' ) );
 	return sally_services_group( 'divi/section', array(), $children );
 }
@@ -113,23 +119,24 @@ function sally_about_number( $block, &$warnings, $path ) {
 	return sally_services_group( 'divi/column-inner', array(), array( sally_about_leaf( 'core/paragraph', array(), '<p>' . esc_html( $number ) . '</p>' ), sally_about_leaf( 'core/paragraph', array(), '<p>' . esc_html( $title ) . '</p>' ) ) );
 }
 
-function sally_about_convert( $blocks, &$warnings, &$errors, $path = 'content' ) {
+function sally_about_convert( $blocks, &$warnings, &$errors, $path = 'content', $reviewed = false ) {
 	$out = array(); if ( ! is_array( $blocks ) ) { return sally_about_error( 'About content is malformed.', 'sally_about_malformed', $path ); }
 	foreach ( $blocks as $index => $block ) {
 		$p = $path . '.blocks.' . $index; $name = $block['blockName'] ?? '';
 		if ( ! is_array( $block ) || ! isset( $block['blockName'], $block['attrs'], $block['innerBlocks'] ) ) { return sally_about_error( 'About content is malformed.', 'sally_about_malformed', $p ); }
 		if ( is_string( $name ) && 0 === strpos( $name, 'divi/' ) ) { $ok = sally_services_draft_inner_content_ok( $block, $warnings, $p ); if ( is_wp_error( $ok ) ) { return $ok; } }
-		if ( in_array( $name, array( 'divi/placeholder', 'divi/section', 'divi/row', 'divi/column', 'divi/row-inner', 'divi/column-inner' ), true ) ) { $children = sally_about_convert( $block['innerBlocks'], $warnings, $errors, $p ); if ( is_wp_error( $children ) ) { return $children; } sally_about_collect( $block['attrs'], $p . '.attrs', $warnings, array() ); $out[] = sally_services_group( $name, array(), $children ); }
+		if ( in_array( $name, array( 'divi/placeholder', 'divi/section', 'divi/row', 'divi/column', 'divi/row-inner', 'divi/column-inner' ), true ) ) { $children = sally_about_convert( $block['innerBlocks'], $warnings, $errors, $p, $reviewed ); if ( is_wp_error( $children ) ) { return $children; } sally_about_collect( $block['attrs'], $p . '.attrs', $warnings, array() ); $out[] = sally_services_group( $name, array(), $children ); }
 		elseif ( 'divi/text' === $name ) { $item = sally_about_text_block( $block, $warnings, $p ); if ( is_wp_error( $item ) ) { return $item; } $out[] = $item; }
 		elseif ( 'divi/heading' === $name ) { $item = sally_about_heading( $block, $warnings, $p ); if ( is_wp_error( $item ) ) { return $item; } $out[] = $item; }
-		elseif ( 'divi/fullwidth-header' === $name ) { $item = sally_about_header( $block, $warnings, $errors, $p ); if ( is_wp_error( $item ) ) { return $item; } $out[] = $item; }
+		elseif ( 'divi/fullwidth-header' === $name ) { $item = sally_about_header( $block, $warnings, $errors, $p, $reviewed ); if ( is_wp_error( $item ) ) { return $item; } $out[] = $item; }
 		elseif ( 'divi/image' === $name ) { $item = sally_services_draft_convert( array( $block ), $warnings, $p ); if ( is_wp_error( $item ) ) { return $item; } $out[] = $item[0]; }
-		elseif ( 'divi/button' === $name ) { $value = sally_about_value( $block, 'button' ); $url = is_array( $value ) ? ( $value['linkUrl'] ?? $value['url'] ?? '' ) : ''; if ( ! sally_about_button_url_safe( $url ) ) { $errors[] = array( 'path' => $p . '.attrs.button.innerContent.desktop.value', 'code' => 'sally_about_unsafe_button', 'module' => $name ); } else { $item = sally_services_draft_convert( array( $block ), $warnings ); if ( is_wp_error( $item ) ) { $errors[] = array( 'path' => $p . '.attrs.button.innerContent.desktop.value', 'code' => 'sally_about_unsafe_button', 'module' => $name ); } else { $out[] = $item[0]; } } }
+		elseif ( 'divi/button' === $name ) { $value = sally_about_value( $block, 'button' ); $url = is_array( $value ) ? ( $value['linkUrl'] ?? $value['url'] ?? '' ) : ''; if ( '' === $url && $reviewed && is_array( $value ) && isset( $value['text'] ) && is_string( $value['text'] ) ) { sally_services_draft_warning( $warnings, $p . '.attrs.button.innerContent.desktop.value', 'sally_about_reviewed_button_no_destination' ); sally_about_collect( $block['attrs'], $p . '.attrs', $warnings, array( $p . '.attrs.button.innerContent.desktop.value.text' ) ); $out[] = sally_about_leaf( 'core/paragraph', array(), '<p>' . esc_html( sally_services_decode_divi_text( $value['text'] ) ) . '</p>' ); } elseif ( ! sally_about_button_url_safe( $url ) ) { $errors[] = array( 'path' => $p . '.attrs.button.innerContent.desktop.value', 'code' => 'sally_about_unsafe_button', 'module' => $name ); } else { $item = sally_services_draft_convert( array( $block ), $warnings ); if ( is_wp_error( $item ) ) { $errors[] = array( 'path' => $p . '.attrs.button.innerContent.desktop.value', 'code' => 'sally_about_unsafe_button', 'module' => $name ); } else { $out[] = $item[0]; } } }
 		elseif ( 'divi/blurb' === $name ) { $item = sally_about_blurb( $block, $warnings, $p ); if ( is_wp_error( $item ) ) { return $item; } $out[] = $item; }
 		elseif ( 'divi/number-counter' === $name ) { $item = sally_about_number( $block, $warnings, $p ); if ( is_wp_error( $item ) ) { return $item; } $out[] = $item; }
 		elseif ( 'divi/icon' === $name ) { $icon = sally_about_value( $block, 'icon' ); $unicode = is_array( $icon ) ? ( $icon['unicode'] ?? '' ) : ''; if ( ! is_string( $unicode ) || ! preg_match( '/^&#x[0-9a-f]+;$/i', $unicode ) ) { return sally_about_error( 'About icon cannot be preserved safely.', 'sally_about_unsafe_icon', $p ); } sally_about_collect( $block['attrs'], $p . '.attrs', $warnings, array( $p . '.attrs.icon.innerContent.desktop.value.unicode', $p . '.attrs.icon.innerContent.desktop.value.type', $p . '.attrs.icon.innerContent.desktop.value.weight', $p . '.attrs.icon.innerContent.desktop.value.url' ) ); $out[] = sally_about_leaf( 'core/paragraph', array(), '<p>' . $unicode . '</p>' ); }
-		elseif ( is_string( $name ) && 0 === strpos( $name, 'divi/' ) ) { $errors[] = array( 'path' => $p, 'code' => 'divi/code' === $name ? 'sally_about_unsupported_code' : 'sally_about_unsupported_module', 'module' => $name ); }
-		else { $children = sally_about_convert( $block['innerBlocks'], $warnings, $errors, $p ); if ( is_wp_error( $children ) ) { return $children; } $block['innerBlocks'] = $children; $out[] = $block; }
+		elseif ( 'divi/code' === $name ) { if ( $reviewed && sally_about_code_empty( $block ) ) { sally_services_draft_warning( $warnings, $p, 'sally_about_reviewed_empty_code_omitted' ); } else { $errors[] = array( 'path' => $p, 'code' => 'sally_about_unsupported_code', 'module' => $name ); } }
+		elseif ( is_string( $name ) && 0 === strpos( $name, 'divi/' ) ) { $errors[] = array( 'path' => $p, 'code' => 'sally_about_unsupported_module', 'module' => $name ); }
+		else { $children = sally_about_convert( $block['innerBlocks'], $warnings, $errors, $p, $reviewed ); if ( is_wp_error( $children ) ) { return $children; } $block['innerBlocks'] = $children; $out[] = $block; }
 	}
 	return $out;
 }
