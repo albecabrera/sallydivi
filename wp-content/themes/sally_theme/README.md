@@ -12,6 +12,6 @@ Existing pages contain Divi 5 blocks. This theme does not yet convert or render 
 - `header.php`, `footer.php`, `index.php`: theme templates.
 - `style.css`: theme metadata and frontend styles.
 - `theme.json`: block-editor palette, typography, spacing and layout settings.
-- `tests/theme-smoke.sh`: local WordPress smoke checks.
+- `tests/theme-smoke.sh`: local WordPress smoke checks. The test bootstrap selects this theme only for the WP-CLI process; it does not activate the theme or change the database.
 
 Content and media are maintained in WordPress. Menus and the logo are configured through the WordPress admin. The new menu locations must be assigned after activation in an isolated test site.
