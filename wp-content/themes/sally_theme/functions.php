@@ -112,6 +112,8 @@ function sally_theme_home_assets() {
 
 	$path = get_template_directory() . '/assets/home.css';
 	wp_enqueue_style( 'sally-theme-home', get_template_directory_uri() . '/assets/home.css', array( 'sally-theme' ), (string) filemtime( $path ) );
+	$script = get_template_directory() . '/assets/home-slider.js';
+	wp_enqueue_script( 'sally-theme-home-slider', get_template_directory_uri() . '/assets/home-slider.js', array(), (string) filemtime( $script ), true );
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_home_assets' );
 

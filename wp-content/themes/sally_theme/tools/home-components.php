@@ -87,6 +87,17 @@ function sally_home_button( $value, $path, &$warnings, &$errors ) {
 	return sally_home_leaf( 'core/button', $attrs, $html );
 }
 
+function sally_home_slider_group( $children, $class ) {
+	$group = sally_services_group( 'divi/section', array(), $children );
+	if ( is_wp_error( $group ) ) { return $group; }
+	$base = 'sally-divi-section';
+	$full = $base . ' ' . $class;
+	$group['attrs']['className'] = $full;
+	$group['innerHTML'] = str_replace( $base, $full, $group['innerHTML'] );
+	$group['innerContent'][0] = str_replace( $base, $full, $group['innerContent'][0] );
+	return $group;
+}
+
 function sally_home_slide( $block, $path, &$warnings, &$errors ) {
 	$content = sally_home_value( $block, 'content', '' );
 	$children = array();
@@ -97,8 +108,7 @@ function sally_home_slide( $block, $path, &$warnings, &$errors ) {
 	}
 	$image = sally_home_image( sally_home_value( $block, 'image', array() ), $path . '.attrs.image.innerContent.desktop.value', $warnings, $errors ); if ( $image ) { $children[] = $image; }
 	$button = sally_home_button( sally_home_value( $block, 'button', array() ), $path . '.attrs.button.innerContent.desktop.value', $warnings, $errors ); if ( $button ) { $children[] = $button; }
-	sally_home_warning( $warnings, $path, 'sally_home_slider_interaction_omitted', 'Slider controls and transitions are not represented in native blocks.' );
-	return sally_services_group( 'divi/section', array(), $children );
+	return sally_home_slider_group( $children, 'sally-home-slide' );
 }
 
 function sally_home_convert( $blocks, &$warnings, &$errors, $path = 'content' ) {
@@ -112,8 +122,8 @@ function sally_home_convert( $blocks, &$warnings, &$errors, $path = 'content' ) 
 			$children = sally_home_convert( $block['innerBlocks'], $warnings, $errors, $p ); $group = sally_services_group( $name, array(), $children ); if ( ! is_wp_error( $group ) ) { $out[] = $group; }
 		} elseif ( 'divi/fullwidth-slider' === $name || 'divi/slider' === $name ) {
 			$slides = array(); foreach ( $block['innerBlocks'] as $slide_index => $slide ) { if ( 'divi/slide' === ( $slide['blockName'] ?? '' ) ) { $converted = sally_home_slide( $slide, $p . '.innerBlocks.' . $slide_index, $warnings, $errors ); if ( $converted ) { $slides[] = $converted; } } else { sally_home_error( 'Unsupported slider child cannot be preserved.', 'sally_home_unsupported_slider_child', $p . '.innerBlocks.' . $slide_index, $errors ); } }
-			$out[] = sally_services_group( 'divi/section', array(), $slides );
-			$sally_home_slider_warning = true;
+			if ( $slides ) { $out[] = sally_home_slider_group( $slides, 'sally-home-slider' ); }
+			sally_home_warning( $warnings, $p, 'sally_home_slider_behavior_approximate', 'Editable slides receive accessible manual navigation; original Divi timing and transitions remain unverified.' );
 		} elseif ( 'divi/text' === $name ) {
 			$value = sally_home_value( $block, 'content' ); if ( ! is_string( $value ) || ! empty( $block['innerBlocks'] ) ) { sally_home_error( 'Home text module is malformed.', 'sally_home_malformed', $p, $errors ); continue; }
 			$value = sally_services_decode_divi_text( $value ); $safe_value = sally_home_safe_html( $value ); if ( false === $safe_value ) { sally_home_error( 'Home text contains unsafe HTML or a shortcode.', 'sally_home_unsafe_html', $p, $errors ); continue; }

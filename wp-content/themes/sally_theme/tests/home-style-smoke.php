@@ -15,6 +15,8 @@ $required_css = array(
     'min(',
     '@media (max-width: 767px)',
     'flex-direction: column',
+    '.sally-home-slider-controls',
+    '.sally-home-slide[hidden]',
 );
 foreach ( $required_css as $needle ) {
     if ( false === strpos( $css, $needle ) ) {
@@ -26,6 +28,9 @@ if ( false !== strpos( $css, 'et_pb_' ) || false !== strpos( $css, 'Klarheit' ) 
 }
 if ( false === strpos( $functions, "is_page( 'home' )" ) || false === strpos( $functions, "wp_enqueue_style( 'sally-theme-home'" ) ) {
     $fail( 'Home stylesheet is not conditionally enqueued.' );
+}
+if ( false === strpos( $functions, "wp_enqueue_script( 'sally-theme-home-slider'" ) || false === strpos( $functions, "get_template_directory() . '/assets/home-slider.js'" ) ) {
+    $fail( 'Home slider script is not conditionally enqueued with the Home stylesheet.' );
 }
 if ( false === strpos( $functions, "get_template_directory() . '/assets/home.css'" ) ) {
     $fail( 'Home stylesheet path is missing.' );
@@ -48,6 +53,13 @@ if ( function_exists( 'get_body_class' ) && class_exists( 'WP_Query' ) ) {
     if ( ! in_array( 'page-home', $classes, true ) || false === strpos( $css, 'body.page-home ' ) ) {
         $fail( 'Home body class does not match the scoped Home selectors.' );
     }
+    sally_theme_home_assets();
+    if ( ! wp_script_is( 'sally-theme-home-slider', 'enqueued' ) ) { $fail( 'Home slider script was not enqueued on Home.' ); }
+    wp_dequeue_script( 'sally-theme-home-slider' );
+    $unrelated = new WP_Query( array( 'pagename' => 'services', 'post_type' => 'page', 'post_status' => 'publish' ) );
+    $GLOBALS['wp_query'] = $unrelated; $GLOBALS['wp_the_query'] = $unrelated;
+    sally_theme_home_assets();
+    if ( wp_script_is( 'sally-theme-home-slider', 'enqueued' ) ) { $fail( 'Home slider script leaked onto Services.' ); }
     wp_reset_postdata();
 }
 echo "Home style smoke passed\n";

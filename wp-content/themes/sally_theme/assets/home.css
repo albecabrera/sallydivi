@@ -87,3 +87,31 @@ body.page-home .sally-divi-column .wp-block-button__link:focus-visible {
 		width: min(100% - 40px, var(--sally-home-content-width));
 	}
 }
+
+/* Slides are readable in sequence before JavaScript enhances them. */
+body.page-home .sally-home-slider > .sally-home-slide[hidden] {
+	display: none !important;
+}
+
+body.page-home .sally-home-slider-controls {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+	margin-block: 1rem;
+}
+
+body.page-home .sally-home-slider-controls button {
+	padding: .6rem 1rem;
+	border: 1px solid currentColor;
+	border-radius: .35rem;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+body.page-home .sally-home-slider-controls button:focus-visible,
+body.page-home .sally-home-slider:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 3px;
+}
