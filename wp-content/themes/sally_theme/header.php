@@ -15,15 +15,29 @@
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main-content"><?php esc_html_e( 'Skip to content', 'sally-theme' ); ?></a>
 <header class="site-header">
-	<div class="site-branding">
-		<?php if ( has_custom_logo() ) : ?>
-			<?php the_custom_logo(); ?>
-		<?php else : ?>
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a>
-		<?php endif; ?>
+	<div class="site-header__inner">
+		<div class="site-branding">
+			<?php if ( has_custom_logo() ) : ?>
+				<?php the_custom_logo(); ?>
+			<?php else : ?>
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a>
+			<?php endif; ?>
+		</div>
+		<button class="site-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false">
+			<?php esc_html_e( 'Menu', 'sally-theme' ); ?>
+		</button>
+		<nav id="site-navigation" class="site-navigation" aria-label="<?php esc_attr_e( 'Primary menu', 'sally-theme' ); ?>">
+			<?php
+			wp_nav_menu(
+				array(
+					'theme_location' => 'primary',
+					'container'      => false,
+					'menu_class'     => 'site-menu',
+					'fallback_cb'    => false,
+				)
+			);
+			?>
+		</nav>
 	</div>
-	<nav class="site-navigation" aria-label="<?php esc_attr_e( 'Primary menu', 'sally-theme' ); ?>">
-		<?php wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'fallback_cb' => false ) ); ?>
-	</nav>
 </header>
 <main id="main-content" class="site-main">

@@ -1,0 +1,30 @@
+.site-footer {
+	background: #fdf8f9;
+	border-top: .25rem solid var(--sally-accent);
+}
+
+.footer-widgets {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+	gap: 1.5rem;
+	margin-bottom: 1.5rem;
+}
+
+.footer-widget {
+	min-width: 0;
+}
+
+.footer-widget-title {
+	font-size: 1rem;
+	margin: 0 0 .5rem;
+}
+
+.footer-widget img {
+	height: auto;
+}
+
+@media (max-width: 700px) {
+	.footer-widgets {
+		grid-template-columns: 1fr;
+	}
+}

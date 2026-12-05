@@ -23,6 +23,17 @@ function sally_theme_setup() {
 			'footer'  => __( 'Footer menu', 'sally-theme' ),
 		)
 	);
+	register_sidebar(
+		array(
+			'name'          => __( 'Footer widget area', 'sally-theme' ),
+			'id'            => 'sally-theme-footer',
+			'description'   => __( 'Add footer text, images, blocks or existing shortcode/form widgets here.', 'sally-theme' ),
+			'before_widget' => '<section id="%1$s" class="footer-widget %2$s">',
+			'after_widget'  => '</section>',
+			'before_title'  => '<h2 class="footer-widget-title">',
+			'after_title'   => '</h2>',
+		)
+	);
 }
 add_action( 'after_setup_theme', 'sally_theme_setup' );
 
@@ -34,6 +45,20 @@ function sally_theme_assets() {
 	wp_add_inline_style( 'sally-theme', ':root { --sally-accent: ' . esc_attr( sally_theme_get_accent_color() ) . '; }' );
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_assets' );
+
+function sally_theme_header_assets() {
+	$css_path = get_template_directory() . '/assets/header.css';
+	$js_path  = get_template_directory() . '/assets/header.js';
+	wp_enqueue_style( 'sally-theme-header', get_template_directory_uri() . '/assets/header.css', array( 'sally-theme' ), (string) filemtime( $css_path ) );
+	wp_enqueue_script( 'sally-theme-header', get_template_directory_uri() . '/assets/header.js', array(), (string) filemtime( $js_path ), true );
+}
+add_action( 'wp_enqueue_scripts', 'sally_theme_header_assets' );
+
+function sally_theme_footer_assets() {
+	$path = get_template_directory() . '/assets/footer.css';
+	wp_enqueue_style( 'sally-theme-footer', get_template_directory_uri() . '/assets/footer.css', array( 'sally-theme' ), (string) filemtime( $path ) );
+}
+add_action( 'wp_enqueue_scripts', 'sally_theme_footer_assets' );
 
 function sally_theme_editor_assets() {
 	wp_register_style( 'sally-theme-editor-accent', false, array( 'wp-edit-blocks' ), '1' );
