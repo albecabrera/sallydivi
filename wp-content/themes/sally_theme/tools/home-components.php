@@ -10,6 +10,8 @@
 
 const SALLY_HOME_PAGE_ID = 987550602;
 
+if ( ! function_exists( 'sally_simple_contact_plan' ) ) { require_once __DIR__ . '/migrate-simple-contact.php'; }
+
 function sally_home_error( $message, $code, $path, &$errors ) {
 	$errors[] = array( 'path' => $path, 'code' => $code, 'message' => $message );
 }
@@ -111,7 +113,7 @@ function sally_home_slide( $block, $path, &$warnings, &$errors ) {
 	return sally_home_slider_group( $children, 'sally-home-slide' );
 }
 
-function sally_home_convert( $blocks, &$warnings, &$errors, $path = 'content' ) {
+function sally_home_convert( $blocks, &$warnings, &$errors, $path = 'content', $form_map = array() ) {
 	if ( ! is_array( $blocks ) ) { sally_home_error( 'Home content is malformed.', 'sally_home_malformed', $path, $errors ); return array(); }
 	$out = array();
 	foreach ( $blocks as $index => $block ) {
@@ -119,7 +121,7 @@ function sally_home_convert( $blocks, &$warnings, &$errors, $path = 'content' ) 
 		if ( ! is_array( $block ) || ! isset( $block['blockName'], $block['attrs'], $block['innerBlocks'] ) ) { sally_home_error( 'Home content is malformed.', 'sally_home_malformed', $p, $errors ); continue; }
 		if ( is_string( $name ) && 0 === strpos( $name, 'divi/' ) ) { $ok = sally_services_draft_inner_content_ok( $block, $warnings, $p ); if ( is_wp_error( $ok ) ) { sally_home_error( $ok->get_error_message(), $ok->get_error_code(), $p, $errors ); continue; } }
 		if ( in_array( $name, array( 'divi/placeholder', 'divi/section', 'divi/row', 'divi/column', 'divi/row-inner', 'divi/column-inner' ), true ) ) {
-			$children = sally_home_convert( $block['innerBlocks'], $warnings, $errors, $p ); $group = sally_services_group( $name, array(), $children ); if ( ! is_wp_error( $group ) ) { $out[] = $group; }
+			$children = sally_home_convert( $block['innerBlocks'], $warnings, $errors, $p, $form_map ); $group = sally_services_group( $name, array(), $children ); if ( ! is_wp_error( $group ) ) { $out[] = $group; }
 		} elseif ( 'divi/fullwidth-slider' === $name || 'divi/slider' === $name ) {
 			$slides = array(); foreach ( $block['innerBlocks'] as $slide_index => $slide ) { if ( 'divi/slide' === ( $slide['blockName'] ?? '' ) ) { $converted = sally_home_slide( $slide, $p . '.innerBlocks.' . $slide_index, $warnings, $errors ); if ( $converted ) { $slides[] = $converted; } } else { sally_home_error( 'Unsupported slider child cannot be preserved.', 'sally_home_unsupported_slider_child', $p . '.innerBlocks.' . $slide_index, $errors ); } }
 			if ( $slides ) { $out[] = sally_home_slider_group( $slides, 'sally-home-slider' ); }
@@ -135,7 +137,8 @@ function sally_home_convert( $blocks, &$warnings, &$errors, $path = 'content' ) 
 		} elseif ( 'divi/number-counter' === $name ) { $item = sally_about_number( $block, $warnings, $p ); if ( is_wp_error( $item ) ) { sally_home_error( $item->get_error_message(), $item->get_error_code(), $p, $errors ); } else { $out[] = $item; }
 		} elseif ( 'divi/icon' === $name ) { $icon = sally_about_value( $block, 'icon' ); $unicode = is_array( $icon ) ? ( $icon['unicode'] ?? '' ) : ''; if ( ! is_string( $unicode ) || ! preg_match( '/^&#x[0-9a-f]+;$/i', $unicode ) ) { sally_home_error( 'Home icon cannot be preserved safely.', 'sally_home_unsafe_icon', $p, $errors ); } else { sally_services_draft_collect_attrs( $block['attrs'], $p . '.attrs', $warnings, array( $p . '.attrs.icon.innerContent.desktop.value.unicode', $p . '.attrs.icon.innerContent.desktop.value.type', $p . '.attrs.icon.innerContent.desktop.value.weight' ) ); $out[] = sally_home_leaf( 'core/paragraph', array(), '<p>' . $unicode . '</p>' ); }
 		} elseif ( 'divi/code' === $name ) { $html = sally_home_value( $block, 'content', '' ); $safe_html = sally_home_safe_html( $html ); if ( false === $safe_html ) { sally_home_error( 'Home code module contains unsafe HTML or a shortcode.', 'sally_home_unsafe_html', $p, $errors ); } else { sally_home_warning( $warnings, $p, 'sally_home_code_partial', 'Safe HTML is preserved as editable HTML; scripts, shortcodes and unsafe markup are not.' ); $out[] = sally_home_leaf( 'core/html', array(), $safe_html ); }
-		} elseif ( 'divi/contact-form' === $name || 'divi/contact-field' === $name ) { sally_home_error( 'Home contact form is unsupported in this draft and was not serialized.', 'sally_home_unsupported_contact_form', $p, $errors );
+		} elseif ( 'divi/contact-form' === $name ) { $plan = sally_simple_contact_plan( $block, SALLY_HOME_PAGE_ID ); if ( is_wp_error( $plan ) ) { $code = 'sally_simple_contact_unsupported_rule' === $plan->get_error_code() ? 'sally_home_unsupported_conditional_attributes' : 'sally_home_unsupported_contact_form'; sally_home_error( 'Home WPForms mapping cannot preserve the source form safely: ' . $plan->get_error_message(), $code, $p, $errors ); } else { $hash = $plan['source_hash']; $form_id = $form_map[ $hash ] ?? 0; if ( ! is_int( $form_id ) || $form_id < 1 ) { sally_home_error( 'No unique clone WPForms form matches the Home source hash.', 'sally_home_form_mapping_missing', $p, $errors ); } else { $shortcode = '[wpforms id="' . (int) $form_id . '" title="true" description="false"]'; $out[] = sally_home_leaf( 'core/shortcode', array( 'text' => $shortcode ), $shortcode ); } }
+		} elseif ( 'divi/contact-field' === $name ) { sally_home_error( 'Home contact field appeared outside its source form and cannot be preserved safely.', 'sally_home_unsupported_contact_form', $p, $errors );
 		} elseif ( is_string( $name ) && 0 === strpos( $name, 'divi/' ) ) { sally_home_error( 'Unsupported Home Divi module: ' . $name, 'sally_home_unsupported_module', $p, $errors );
 		} else { $out[] = $block; }
 	}
