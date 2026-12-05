@@ -12,11 +12,13 @@
 if ( ! defined( 'SALLY_SERVICES_TEST' ) ) { define( 'SALLY_SERVICES_TEST', true ); }
 require_once __DIR__ . '/migrate-services.php';
 require_once __DIR__ . '/about-components.php';
+require_once __DIR__ . '/home-components.php';
 
 const SALLY_DIVI_PAGE_DRAFT_PAGES = array(
 	'onlinekurs'            => 987550703,
 	'wechseljahrecoaching' => 987550700,
 	'ueber-uns'            => SALLY_ABOUT_PAGE_ID,
+	'home'                 => SALLY_HOME_PAGE_ID,
 );
 
 function sally_divi_page_draft_fail( $message, $code ) {
@@ -30,7 +32,9 @@ function sally_divi_page_draft_report_from_content( $post_id, $slug, $content, $
 	if ( ! in_array( $draft_mode, array( 'strict', 'reviewed' ), true ) ) { return sally_divi_page_draft_fail( 'Draft mode must be strict or reviewed.', 'sally_divi_page_draft_invalid_mode' ); }
 	if ( 'reviewed' === $draft_mode && 'ueber-uns' !== $slug ) { return sally_divi_page_draft_fail( 'Reviewed mode is supported only for ueber-uns (ID 987550606).', 'sally_divi_page_draft_reviewed_unsupported' ); }
 	$warnings = array(); $errors = array(); $blocks = parse_blocks( $content );
-	if ( 'ueber-uns' === $slug ) {
+	if ( 'home' === $slug ) {
+		$converted = sally_home_convert( $blocks, $warnings, $errors );
+	} elseif ( 'ueber-uns' === $slug ) {
 		$converted = sally_about_convert( $blocks, $warnings, $errors, 'content', 'reviewed' === $draft_mode );
 	} else {
 		$converted = sally_services_draft_convert( $blocks, $warnings );
@@ -40,16 +44,16 @@ function sally_divi_page_draft_report_from_content( $post_id, $slug, $content, $
 		return $converted;
 	}
 	$text = array(); $links = array();
-	if ( 'ueber-uns' === $slug ) { sally_about_manifest( $blocks, $text, $links ); } else { sally_services_draft_manifest( $blocks, $text, $links ); }
+	if ( 'home' === $slug ) { sally_home_manifest( $blocks, $text, $links ); } elseif ( 'ueber-uns' === $slug ) { sally_about_manifest( $blocks, $text, $links ); } else { sally_services_draft_manifest( $blocks, $text, $links ); }
 	$result = array(
-		'mode'            => 'reviewed' === $draft_mode ? ( empty( $errors ) ? 'reviewed' : 'partial' ) : ( empty( $errors ) ? 'draft' : 'partial' ),
+		'mode'            => 'home' === $slug ? 'partial' : ( 'reviewed' === $draft_mode ? ( empty( $errors ) ? 'reviewed' : 'partial' ) : ( empty( $errors ) ? 'draft' : 'partial' ) ),
 		'page'            => array( 'id' => (int) $post_id, 'slug' => $slug ),
 		'content'         => serialize_blocks( $converted ),
 		'manifest'        => array( 'text' => array_values( array_unique( $text ) ), 'links' => array_values( array_unique( $links ) ) ),
 		'warnings'        => $warnings,
 		'visual_fidelity' => 'approximate: unsupported Divi style and interaction attributes are omitted and listed in warnings; no visual or functional parity is claimed.',
 	);
-	if ( 'ueber-uns' === $slug ) { $result['errors'] = $errors; if ( 'reviewed' === $draft_mode ) { $result['draft_mode'] = 'reviewed'; } }
+	if ( 'home' === $slug || 'ueber-uns' === $slug ) { $result['errors'] = $errors; if ( 'reviewed' === $draft_mode ) { $result['draft_mode'] = 'reviewed'; } }
 	return $result;
 }
 
