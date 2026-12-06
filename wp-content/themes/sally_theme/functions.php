@@ -116,8 +116,15 @@ function sally_theme_offer_pages_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_offer_pages_assets' );
 
+function sally_theme_contact_assets() {
+	if ( ! is_page( 'contact-us' ) ) { return; }
+	$path = get_template_directory() . '/assets/contact.css';
+	wp_enqueue_style( 'sally-theme-contact', get_template_directory_uri() . '/assets/contact.css', array( 'sally-theme' ), (string) filemtime( $path ) );
+}
+add_action( 'wp_enqueue_scripts', 'sally_theme_contact_assets' );
+
 function sally_theme_target_page_body_classes( $classes ) {
-	foreach ( array( 'home', 'onlinekurs', 'wechseljahrecoaching', 'ueber-uns' ) as $slug ) {
+	foreach ( array( 'home', 'onlinekurs', 'wechseljahrecoaching', 'ueber-uns', 'contact-us' ) as $slug ) {
 		if ( is_page( $slug ) ) {
 			$class = sanitize_html_class( 'page-' . $slug );
 			if ( ! in_array( $class, $classes, true ) ) {

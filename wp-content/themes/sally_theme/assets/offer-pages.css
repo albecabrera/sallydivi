@@ -107,3 +107,14 @@ body.page-wechseljahrecoaching .sally-divi-column .wp-block-button__link:focus-v
 		font-size: clamp(1.4rem, 7vw, 2rem) !important;
 	}
 }
+
+body.page-onlinekurs .sally-divi-placeholder h1,
+body.page-onlinekurs .sally-divi-placeholder h2,
+body.page-onlinekurs .sally-divi-placeholder h3,
+body.page-onlinekurs .sally-divi-placeholder h4,
+body.page-wechseljahrecoaching .sally-divi-placeholder h1,
+body.page-wechseljahrecoaching .sally-divi-placeholder h2,
+body.page-wechseljahrecoaching .sally-divi-placeholder h3,
+body.page-wechseljahrecoaching .sally-divi-placeholder h4 {
+	font-family: Roboto, Helvetica, Arial, sans-serif !important;
+}

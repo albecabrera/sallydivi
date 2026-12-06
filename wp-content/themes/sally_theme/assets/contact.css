@@ -1,0 +1,14 @@
+/* Theme-colored submit control for the editable Contact page form. */
+body.page-contact-us .wpforms-container .wpforms-submit {
+	background: var(--sally-accent) !important;
+	border: 1px solid var(--sally-accent) !important;
+	border-radius: .5rem;
+	color: #fff !important;
+	font-weight: 700;
+}
+
+body.page-contact-us .wpforms-container .wpforms-submit:hover,
+body.page-contact-us .wpforms-container .wpforms-submit:focus-visible {
+	background: #ad838b !important;
+	border-color: #ad838b !important;
+}
