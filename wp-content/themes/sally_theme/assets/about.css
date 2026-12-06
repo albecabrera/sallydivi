@@ -99,3 +99,24 @@ body.page-ueber-uns .sally-divi-column .wp-block-button__link:focus-visible {
 		font-size: clamp(34px, 10vw, 52px);
 	}
 }
+
+/* The original About page opens with the same rose, full-width lead section. */
+body.page-ueber-uns main.site-main {
+	max-width: none;
+	padding: 0;
+	width: 100%;
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:first-child {
+	background: var(--sally-about-accent);
+	padding-block: clamp(40px, 7vw, 80px);
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:first-child h1,
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:first-child h2,
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:first-child h3,
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:first-child h4,
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:first-child p,
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:first-child li {
+	color: #fff !important;
+}
