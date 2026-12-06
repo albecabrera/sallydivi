@@ -59,10 +59,10 @@ body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) {
 	gap: 60px;
 	margin: 0 auto;
 	max-width: var(--sally-home-width);
-	padding: 30px 0;
+	padding: 80px 0;
 }
-body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(2) { padding-top: 30px; }
-body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) { padding-bottom: 30px; }
+body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(2) { padding-top: 80px; }
+body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) { padding-bottom: 80px; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column,
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-column { flex: 1 1 0; min-width: 0; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(2) img,
@@ -93,24 +93,25 @@ body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sal
 /* Offers: three equal cards using the existing editable image blocks. */
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) {
 	background: var(--sally-home-paper);
-	padding: 34px var(--sally-home-gutter) 42px;
+	padding: 80px 0;
 }
-body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row { margin: 0 auto; max-width: var(--sally-home-width); }
-body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) { display: flex; gap: 30px; }
-body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) > .sally-divi-column { background: #fff; border-bottom: 2px solid var(--sally-home-rose); display: flex; flex: 1; flex-direction: column; min-height: 780px; padding: 42px 32px 24px; text-align: center; }
+body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row { margin: 0 auto; max-width: var(--sally-home-width); width: 90%; }
+body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:first-child { padding: 24px 0; }
+body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) { display: flex; gap: 32px; margin-top: -35px; padding: 24px 0; }
+body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) > .sally-divi-column { background: #fff; border-bottom: 2px solid var(--sally-home-rose); display: flex; flex: 1; flex-direction: column; min-height: 803px; padding: 30px; text-align: center; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) figure { display: block; margin: 0 0 28px; }
-body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) figure img { display: block; height: 280px; object-fit: cover; width: 100%; }
+body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) figure img { display: block; height: auto; margin: 0 0 0; max-width: 100%; object-fit: fill; width: auto; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) > .sally-divi-column > p:last-child { background: var(--sally-home-rose); border-radius: 50%; color: #fff; height: 28px; line-height: 28px; margin: 30px auto 0; width: 28px; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) > .sally-divi-column > .sally-home-arrow { margin: auto auto 0; padding-top: 28px; }
 
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(5) { padding: 52px var(--sally-home-gutter) 34px; text-align: center; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(5) > .sally-divi-row { margin: 0 auto; max-width: 760px; }
-body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) { padding: 34px var(--sally-home-gutter) 72px; }
+body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) { padding: 80px 0; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-column:first-child { position: relative; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-column:first-child .sally-home-counter { align-items: center; background: var(--sally-home-rose); border-radius: 12px; box-sizing: border-box; color: #fff; display: flex; flex-direction: column; justify-content: center; left: -26px; min-height: 130px; padding: 16px; position: absolute; text-align: center; top: 24px; width: 168px; z-index: 2; }
 body.page-home .sally-home-counter p:first-child { font-size: 50px; font-weight: 600; line-height: 1; margin: 0; }
 body.page-home .sally-home-counter p:last-child { font-size: 13px; line-height: 1.3; margin: 8px 0 0; }
-body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row { align-items: stretch; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.08); display: flex; margin: 0 auto; max-width: 970px; min-height: 520px; }
+body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row { align-items: stretch; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.08); display: flex; margin: 0 auto; max-width: 900px; min-height: 590px; width: 75%; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row > .sally-divi-column { flex: 1; padding: 24px; min-width: 0; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row > .sally-divi-column:first-child { flex: 0 0 30%; padding: 0; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row > .sally-divi-column:first-child figure { height: 100%; margin: 0; }
@@ -125,12 +126,12 @@ body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) .wpfor
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) .wpforms-field textarea { border-radius: 999px; height: 30px; min-height: 30px !important; padding: 6px 12px; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) .wpforms-field textarea { border-radius: 12px; height: 70px; min-height: 70px !important; }
 body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) .wpforms-submit { background: var(--sally-home-rose); border: 0; }
-body.page-home .sally-home-instagram-feed { background: #faf9f9; padding: 48px var(--sally-home-gutter) 56px; text-align: center; }
+body.page-home .sally-home-instagram-feed { background: #faf9f9; padding: 0 var(--sally-home-gutter); text-align: center; }
 body.page-home .sally-home-instagram-feed > h2 { font-size: clamp(26px, 3vw, 36px); margin: 0 auto 28px; }
 body.page-home .sally-home-instagram-grid { display: grid; gap: 18px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 auto; max-width: var(--sally-home-width); }
-body.page-home .sally-home-instagram-card { background: var(--sally-home-rose); display: flex; height: 280px; min-height: 280px; }
+body.page-home .sally-home-instagram-card { aspect-ratio: 1 / 1; background: var(--sally-home-rose); display: flex; height: auto; min-height: 0; }
 body.page-home .sally-home-instagram-card-link { display: flex; flex: 1; height: 100%; margin: 0; }
-body.page-home .sally-home-instagram-card-link .wp-block-button__link { align-items: center; background: transparent; color: #fff; display: flex; flex: 1; flex-direction: column; font-size: 15px; gap: 12px; height: 100%; justify-content: center; min-height: 280px; padding: 20px; width: 100%; }
+body.page-home .sally-home-instagram-card-link .wp-block-button__link { align-items: center; background: transparent; color: #fff; display: flex; flex: 1; flex-direction: column; font-size: 15px; gap: 12px; height: 100%; justify-content: center; min-height: 0; padding: 20px; width: 100%; }
 body.page-home .sally-home-instagram-icon { border: 2px solid currentColor; border-radius: 50%; display: inline-flex; font-size: 24px; height: 36px; align-items: center; justify-content: center; width: 36px; }
 body.page-home .sally-home-instagram-card-link .wp-block-button__link:focus-visible { outline: 3px solid #171717; outline-offset: 3px; }
 body.page-home .sally-home-instagram-missing { margin: 0 auto; max-width: 620px; }
@@ -217,26 +218,28 @@ body.page-home .site-footer .footer-copyright { margin: 0; order: 5; text-align:
 	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-column:first-child .sally-home-counter { border-radius: 4px; left: auto; margin: 12px auto 0; min-height: 72px; position: static; top: auto; width: 100%; }
 	body.page-home .sally-home-counter p:first-child { font-size: 32px; }
 	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(2),
-	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) { display: flex; flex-direction: column; gap: 18px; padding: 18px 24px; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) { display: flex; flex-direction: column; gap: 18px; padding: 40px 24px; }
 	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(2) img,
 	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) img { aspect-ratio: auto; max-height: none; }
-	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) { padding: 28px 4px 36px; }
-	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) { display: block; }
-	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) > .sally-divi-column { margin-bottom: 2px; min-height: 520px; padding: 34px 24px; }
-	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) figure img { height: 220px; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) { padding: 40px 0; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:first-child { padding: 30px 0; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) { display: block; padding: 30px 0; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) > .sally-divi-column { margin-bottom: 30px; min-height: 803px; padding: 30px; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) > .sally-divi-column:last-child { margin-bottom: 0; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) figure img { height: auto; }
 	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(5) { padding: 42px 24px 18px; }
-	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) { padding: 18px 8px 44px; }
-	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row { display: flex; flex-direction: row; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) { padding: 40px 0; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row { display: flex; flex-direction: row; width: 80%; }
 	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row > .sally-divi-column:first-child { flex: 0 0 30%; padding: 0; }
 	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row > .sally-divi-column:first-child figure { height: 100%; }
 	body.page-home .sally-home-arrow { margin-top: 20px; }
 	body.page-home .sally-home-arrow .wp-block-button__link { height: 30px; width: 30px; }
 	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row > .sally-divi-column:last-child { padding: 14px 10px; }
-	body.page-home .sally-home-instagram-feed { padding: 38px 16px 44px; }
+	body.page-home .sally-home-instagram-feed { padding: 0 16px; }
 	body.page-home .sally-home-instagram-follow { margin-top: 16px; }
 	body.page-home .sally-home-instagram-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-	body.page-home .sally-home-instagram-card { height: 180px; min-height: 180px; }
-	body.page-home .sally-home-instagram-card-link .wp-block-button__link { min-height: 180px; }
+	body.page-home .sally-home-instagram-card { height: auto; min-height: 0; }
+	body.page-home .sally-home-instagram-card-link .wp-block-button__link { min-height: 0; }
 	body.page-home .site-footer { font-size: 11px; padding: 42px 16px 24px; }
 	body.page-home .site-footer .newsletter-cta { margin-bottom: 26px; }
 	body.page-home .site-footer .newsletter-cta h2 { font-size: 17px; }
