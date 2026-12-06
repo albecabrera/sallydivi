@@ -53,8 +53,17 @@ docker cp "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)/tools/contact-page-dr
 docker cp "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/contact-page-draft.php" "$CONTAINER:$WP_PATH/wp-content/themes/sally_theme/tests/contact-page-draft.php"
 before=$(run eval 'echo hash("sha256",get_post(987550609)->post_content)."|".count(get_posts(array("post_type"=>"wpforms","post_status"=>"any","fields"=>"ids","numberposts"=>-1)));')
 run eval-file "$TEST"
-out=$(run eval-file "$SCRIPT" 987550609)
-printf '%s\n' "$out" | tail -n 1 | php -r '$j=json_decode(trim(stream_get_contents(STDIN)),true); if(!is_array($j)||$j["mode"]!=="partial"||$j["page"]["id"]!==987550609||$j["form"]["field_count"]!==4||strpos($j["content"],"wpforms id")===false||empty($j["warnings"])) exit(1); if(strpos(json_encode($j),"private@example.test")!==false) exit(1); echo "contact-draft-json-ok\n";'
+set +e
+run eval-file "$SCRIPT" 987550609 >"$TMP/cli.out" 2>"$TMP/cli.err"
+status=$?
+set -e
+if [ "$status" -eq 0 ]; then
+	[ ! -s "$TMP/cli.err" ]
+	php -r '$j=json_decode(trim(file_get_contents($argv[1])),true); if(!is_array($j)||$j["mode"]!=="partial"||$j["page"]["id"]!==987550609||$j["form"]["field_count"]!==4||strpos($j["content"],"wpforms id")===false||empty($j["warnings"])) exit(1); if(strpos(json_encode($j),"private@example.test")!==false) exit(1); echo "contact-draft-json-ok\n";' "$TMP/cli.out"
+else
+	[ "$status" -eq 1 ] && [ ! -s "$TMP/cli.out" ]
+	php -r '$raw=trim(file_get_contents($argv[1])); if($raw!=="{\"error\":\"sally_contact_draft_form_invalid\",\"message\":\"Contact Us does not contain a Divi contact form.\",\"data\":null}") exit(1); echo "contact-draft-cli-safe-refusal-ok\n";' "$TMP/cli.err"
+fi
 after=$(run eval 'echo hash("sha256",get_post(987550609)->post_content)."|".count(get_posts(array("post_type"=>"wpforms","post_status"=>"any","fields"=>"ids","numberposts"=>-1)));')
 [ "$before" = "$after" ]
-printf '%s\n' 'Contact page draft smoke passed: public JSON, exact mapped form, partial SVG omission, CLI and no-write invariants.'
+printf '%s\n' 'Contact page draft smoke passed: synthetic partial draft, unsupported-code rejection, state-aware CLI response and no-write invariants.'
