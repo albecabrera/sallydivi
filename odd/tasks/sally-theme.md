@@ -20,7 +20,7 @@ A standalone, configurable WordPress theme for maintainable terminal-driven deve
 - T4 — Recreate arithmetic CAPTCHA in a standalone WordPress plugin with isolated verification — S3, S5-S6 — implementation — commit f820e9e8
 - T5 — Add independent MailerLite Classic newsletter signup for existing list without real test signup — S3, S5, S7 — implementation — commit b8c74c70
 - T6 — Add homepage thumbnail for WordPress Themes identification — S8 — implementation — commit 36d3ed6f
-- T8 — Align the Home first fold with the existing Divi reference — S5 — implementation — commit pending
+- T8 — Align the Home first fold with the existing Divi reference — S5 — implementation — commit 2538bc8e
 - T3 — Verify isolated migration, editorial workflows, functionality and responsive appearance — S1-S8 — verification — in progress
 
 ## Log
@@ -71,3 +71,4 @@ A standalone, configurable WordPress theme for maintainable terminal-driven deve
 - L44: Read-only 1200x900 source/preview Home comparison confirms the current Preview first fold lacks the Divi header navigation/contact CTA and rose two-column hero; current output uses a generic site header and a tall title gap. T8 scopes only the Home first-fold reconstruction against the existing source reference; no source writes.
 - L45: User selected verbatim: "Ja, Header und Home-Hero angleichen". Proceed with a bounded first-fold reconstruction and responsive checks; source site and database remain unchanged.
 - L46: T8 first-fold reconstruction passed clone-only WP menu/CTA smoke; desktop 1200x900 confirms a one-row header, site-icon logo, contact CTA and 540px full-width two-column hero; mobile 390x844 confirms portrait-first layout, working menu open/close, left-aligned text and no horizontal overflow. Theme/Home component tests, PHP/Shell lint and diff checks pass. Updated screenshot.png remains 1200x900; WordPress Theme API resolves it and preview HTTP returns 200. Home component smoke expectation was corrected to reflect the already-migrated native Home page (partial result, no conversion errors; slider/form mapping are not missing). Source remains on child-theme-divi; no source database write or activation.
+- L47: T8 review slice committed as 2538bc8e (11 files; 271 insertions, 12 deletions), containing the responsive global header/menu mapping, Home first-fold CSS, focused preview smoke and refreshed screenshot asset. Risk: none; the only shared surface changed is the global header explicitly included in the user's accepted scope. The feature branch now reports 6,806 authored changed lines across 44 commits since origin/main; this slice is intentionally bounded, and the delivery shape remains a later user decision.
