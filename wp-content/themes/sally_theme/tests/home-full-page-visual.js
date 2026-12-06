@@ -18,6 +18,17 @@ const { chromium } = require('/tmp/sally-browser-qa/runtime/node_modules/playwri
       await page.evaluate(() => window.scrollTo(0, 0));
       const result = await page.evaluate(() => {
         const q = (selector) => document.querySelector(selector);
+        const footer = q('.site-footer');
+        const signature = (root) => root ? {
+          branding: root.querySelector('.footer-branding')?.textContent.trim() || '',
+          newsletter: root.querySelector('.newsletter-cta')?.textContent.trim() || '',
+          navigation: root.querySelector('.footer-navigation')?.textContent.trim() || '',
+          social: [...root.querySelectorAll('.footer-social a')].map((link) => [link.textContent.trim(), link.href]),
+          copyright: root.querySelector('.footer-copyright')?.textContent.trim() || '',
+          placeholder: root.querySelector('.newsletter-button-placeholder')?.getAttribute('aria-disabled') || '',
+        } : null;
+        const footerBefore = signature(footer);
+        window.__sallyFooterBefore = footerBefore;
         const sections = [...document.querySelectorAll('.sally-divi-placeholder > .sally-divi-section')];
         const hero = q('.sally-home-slide');
         const cards = sections[3]?.querySelectorAll(':scope > .sally-divi-row:nth-child(2) > .sally-divi-column').length || 0;
@@ -26,6 +37,13 @@ const { chromium } = require('/tmp/sally-browser-qa/runtime/node_modules/playwri
           heroColor: hero ? getComputedStyle(hero).backgroundColor : '',
           sectionCount: sections.length,
           cards,
+          feedCards: [...document.querySelectorAll('.sally-home-instagram-card')].map((card) => { const link = card.querySelector('a'); return { text: link?.textContent.trim() || '', href: link?.href || '', target: link?.getAttribute('target') || '', surface: getComputedStyle(card).backgroundColor, height: card.getBoundingClientRect().height }; }),
+          feedMissing: q('.sally-home-instagram-missing')?.textContent.trim() || '',
+          feedFollow: (() => { const link = q('.sally-home-instagram-follow .wp-block-button__link'); return link ? { text: link.textContent.trim(), href: link.href, target: link.getAttribute('target') || '', background: getComputedStyle(link).backgroundColor, radius: getComputedStyle(link).borderRadius } : null; })(),
+          feedWrapper: Boolean(q('.sally-home-instagram-feed')),
+          feedHeadingCount: [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((heading) => heading.textContent.trim().startsWith('Meine letzt')).length,
+          feedBeforeContact: Boolean(q('.sally-home-instagram-feed') && sections[5] && (q('.sally-home-instagram-feed').compareDocumentPosition(sections[5]) & Node.DOCUMENT_POSITION_FOLLOWING)),
+          feedSurface: q('.sally-home-instagram-feed') ? getComputedStyle(q('.sally-home-instagram-feed')).backgroundColor : '',
           form: Boolean(q('.wpforms-container')),
           contactForm: (() => { const section = sections[5]; const row = section?.querySelector(':scope > .sally-divi-row'); const field = section?.querySelector('input'); const title = section?.querySelector('h2, .wpforms-title'); return { rowHeight: row?.getBoundingClientRect().height || 0, radius: field ? parseFloat(getComputedStyle(field).borderTopLeftRadius) : 0, title: title?.textContent.trim() || '' }; })(),
           contactPhoto: (() => { const image = sections[5]?.querySelector(':scope > .sally-divi-row > .sally-divi-column:first-child img'); return image ? { sameOrigin: new URL(image.currentSrc || image.src, location.href).origin === location.origin, loaded: Boolean(image.naturalWidth), width: image.getBoundingClientRect().width, height: image.getBoundingClientRect().height } : null; })(),
@@ -37,25 +55,49 @@ const { chromium } = require('/tmp/sally-browser-qa/runtime/node_modules/playwri
           sectionHeadingSize: parseFloat(getComputedStyle(sections[3]?.querySelector('h2')).fontSize || '0'),
           editorialHeadingSize: parseFloat(getComputedStyle(sections[1]?.querySelector(':scope > .sally-divi-column:nth-child(2) > .sally-divi-row-inner:first-child h3')).fontSize || '0'),
           bulletHeadingSizes: [...(sections[1]?.querySelectorAll(':scope > .sally-divi-column:nth-child(2) > .sally-divi-row-inner:nth-child(2) h3') || [])].map((e) => parseFloat(getComputedStyle(e).fontSize)),
-          checks: [...document.querySelectorAll('.sally-home-check')].map((check) => ({ visible: getComputedStyle(check).display !== 'none' && check.getBoundingClientRect().width > 0, parentGrid: getComputedStyle(check.parentElement.parentElement).display === 'grid', labelSize: parseFloat(getComputedStyle(check.parentElement.parentElement.querySelector('h3')).fontSize) })),
+          checks: [...(sections[1]?.querySelectorAll('.sally-home-check') || [])].map((check) => { const item = check.closest('.sally-divi-column-inner'); const label = item?.querySelector(':scope > h3'); const rect = item?.getBoundingClientRect(); const icon = check.getBoundingClientRect(); return { visible: getComputedStyle(check).display !== 'none' && icon.width > 0, itemLeft: rect?.left || 0, itemTop: rect?.top || 0, itemBottom: rect?.bottom || 0, parentDisplay: getComputedStyle(item?.parentElement).display, labelLeft: label?.getBoundingClientRect().left || 0, labelTop: label?.getBoundingClientRect().top || 0, iconRight: icon.right, labelSize: parseFloat(getComputedStyle(label).fontSize || '0') }; }),
+          editorialCta: (() => { const p = sections[1]?.querySelector(':scope > .sally-divi-column:nth-child(2) > .sally-divi-row-inner:nth-child(2) > .sally-divi-column-inner:first-child p'); return p ? { text: p.textContent.trim(), className: p.className, linked: Boolean(p.closest('a')), background: getComputedStyle(p).backgroundColor, color: getComputedStyle(p).color, padding: getComputedStyle(p).padding } : null; })(),
+          counterBadge: (() => { const badge = sections[2]?.querySelector('.sally-home-counter'); const image = sections[2]?.querySelector(':scope > .sally-divi-column:first-child img'); const b = badge?.getBoundingClientRect(); const i = image?.getBoundingClientRect(); return badge ? { text: badge.innerText.split('\n').map((line) => line.trim()).filter(Boolean).join(' '), position: getComputedStyle(badge).position, background: getComputedStyle(badge).backgroundColor, color: getComputedStyle(badge).color, width: b?.width || 0, imageLeft: i?.left || 0, imageTop: i?.top || 0, imageBottom: i?.bottom || 0, left: b?.left || 0, top: b?.top || 0 } : null; })(),
           offerCardHeight: sections[3]?.querySelector(':scope > .sally-divi-row:nth-child(2) > .sally-divi-column')?.getBoundingClientRect().height || 0,
+          offerGeometry: [...(sections[3]?.querySelectorAll(':scope > .sally-divi-row:nth-child(2) > .sally-divi-column') || [])].map((card) => { const cardRect = card.getBoundingClientRect(); const arrowRect = card.querySelector('.sally-home-arrow a')?.getBoundingClientRect(); const style = getComputedStyle(card); return { height: cardRect.height, arrowOffset: arrowRect ? cardRect.bottom - arrowRect.bottom : -1, borderWidth: parseFloat(style.borderBottomWidth), borderStyle: style.borderBottomStyle }; }),
           offerImageVisible: Boolean(sections[3]?.querySelector(':scope > .sally-divi-row:nth-child(2) img') && getComputedStyle(sections[3].querySelector(':scope > .sally-divi-row:nth-child(2) img')).display !== 'none'),
           offerImageLoaded: Boolean(sections[3]?.querySelector(':scope > .sally-divi-row:nth-child(2) img')?.naturalWidth),
           arrows: [...document.querySelectorAll('.sally-home-arrow a')].map((link) => { const r = link.getBoundingClientRect(); return { local: new URL(link.href, location.href).origin === location.origin, visible: getComputedStyle(link).display !== 'none' && r.width > 0 && r.height > 0, round: Math.abs(r.width - r.height) < 1 }; }),
           contactHeading: sections[5]?.querySelector('h2')?.textContent.trim() || '',
           editorialImageHeight: sections[1]?.querySelector(':scope > .sally-divi-column:first-child img')?.getBoundingClientRect().height || 0,
+          footerBefore,
+          footerSurface: footer ? getComputedStyle(footer).backgroundColor : '',
+          newsletterSurface: footer ? getComputedStyle(footer.querySelector('.newsletter-cta')).backgroundColor : '',
+          newsletterButtonSurface: footer ? getComputedStyle(footer.querySelector('.newsletter-button-placeholder')).backgroundColor : '',
+          newsletterBox: footer ? { width: footer.querySelector('.newsletter-cta')?.getBoundingClientRect().width || 0, height: footer.querySelector('.newsletter-cta')?.getBoundingClientRect().height || 0, radius: parseFloat(getComputedStyle(footer.querySelector('.newsletter-cta')).borderTopLeftRadius) } : null,
+          socialSurface: footer ? getComputedStyle(footer.querySelector('.footer-social')).backgroundColor : '',
+          footerText: footer ? getComputedStyle(footer).color : '',
+          footerSocial: [...(footer?.querySelectorAll('.footer-social a') || [])].map((link) => { const r = link.getBoundingClientRect(); return { text: link.textContent.trim(), href: link.href, width: r.width, height: r.height, background: getComputedStyle(link).backgroundColor, radius: getComputedStyle(link).borderRadius, icon: getComputedStyle(link, '::before').content }; }),
+          newsletterForm: Boolean(footer?.querySelector('.newsletter-cta form')),
+          newsletterDisabled: footer?.querySelector('.newsletter-button-placeholder')?.getAttribute('aria-disabled') === 'true',
         };
       });
       if (result.sectionCount < 6 || !result.form || result.cards !== 3 || !result.contactPhoto?.sameOrigin || !result.contactPhoto.loaded) throw new Error(`${width}px Home content/contact photo/form incomplete: ${JSON.stringify(result)}`);
+      if (!result.feedWrapper || result.feedHeadingCount !== 1 || !result.feedBeforeContact || result.feedSurface !== 'rgb(250, 249, 249)' || result.feedCards.length !== 4 || result.feedCards.some((card) => card.text !== '◎Beitrag ansehen' || card.target || card.surface !== 'rgb(196, 162, 167)' || card.height < (width === 1200 ? 280 : 180) || !/^https:\/\/www\.instagram\.com\/(?:p|reel|tv)\/[A-Za-z0-9._-]+\/?(?:\?[^#]*)?$/.test(card.href)) || result.feedMissing) throw new Error(`${width}px Home Instagram feed order/wrapper/style/cards invalid: ${JSON.stringify(result)}`);
       if (result.heroColor !== 'rgb(196, 162, 167)') throw new Error(`${width}px Home hero rose surface mismatch: ${result.heroColor}`);
+      if (!result.feedFollow || result.feedFollow.text !== 'Auf Instagram folgen' || result.feedFollow.target || result.feedFollow.href !== result.footerBefore.social.find(([label]) => label === 'Instagram')?.[1] || result.feedFollow.background !== 'rgb(196, 162, 167)' || result.feedFollow.radius !== '999px') throw new Error(`${width}px Home Instagram follow CTA does not reuse the existing configured local profile link: ${JSON.stringify(result.feedFollow)}`);
+      if (result.footerSurface !== 'rgb(255, 255, 255)' || result.footerText !== 'rgb(23, 23, 23)') throw new Error(`${width}px Home footer surface/text mismatch: ${result.footerSurface}/${result.footerText}`);
+      if (result.newsletterSurface !== 'rgba(0, 0, 0, 0)' || result.newsletterButtonSurface !== 'rgb(196, 162, 167)' || result.newsletterBox.width <= 0 || result.newsletterBox.height <= 0 || result.newsletterBox.radius !== 0) throw new Error(`${width}px Home newsletter CTA box mismatch: ${JSON.stringify(result.newsletterBox)}`);
+      if (result.socialSurface !== 'rgb(255, 255, 255)') throw new Error(`${width}px Home social surface mismatch: ${result.socialSurface}`);
+      if (result.newsletterForm || !result.newsletterDisabled) throw new Error(`${width}px Home newsletter disabled/inactive semantics changed`);
       if (!result.heroImageVisible || !result.heroImageLoaded) throw new Error(`${width}px Home portrait is not visible and loaded: ${JSON.stringify(result)}`);
       if (result.heroHeight < 520 || result.heroHeight > (width === 390 ? 700 : 560)) throw new Error(`${width}px hero height mismatch: ${result.heroHeight}`);
       if (width === 1200 && result.heroTextLeft <= result.heroImageRight) throw new Error(`Desktop hero text overlaps portrait: text=${result.heroTextLeft}, imageRight=${result.heroImageRight}`);
       if (width === 1200 && result.sectionHeadingSize < 30) throw new Error(`Desktop section heading remains too small: ${result.sectionHeadingSize}px`);
       if (width === 1200 && result.editorialHeadingSize < 36) throw new Error(`Desktop editorial heading remains too small: ${result.editorialHeadingSize}px`);
       if (width === 1200 && result.bulletHeadingSizes.some((size) => size > 24)) throw new Error(`Desktop bullet headings are oversized: ${result.bulletHeadingSizes.join(',')}px`);
-      if (result.checks.length !== 2 || result.checks.some((check) => !check.visible || !check.parentGrid || check.labelSize > 16)) throw new Error(`Home checks are misaligned or labels oversized: ${JSON.stringify(result.checks)}`);
+      if (result.checks.length !== 2 || result.checks.some((check) => !check.visible || check.labelSize > 16 || check.labelLeft < check.iconRight || Math.abs(check.labelTop - check.itemTop) > 20) || Math.abs(result.checks[0].itemLeft - result.checks[1].itemLeft) > 2 || result.checks[1].itemTop < result.checks[0].itemBottom - 2) throw new Error(`Home checks are not a vertically aligned, non-overlapping list: ${JSON.stringify(result.checks)}`);
+      if (!result.editorialCta || result.editorialCta.text !== 'Erfahre mehr' || result.editorialCta.linked || result.editorialCta.background !== 'rgb(196, 162, 167)') throw new Error(`Home source CTA text/style/no-link preservation failed: ${JSON.stringify(result.editorialCta)}`);
+      if (!result.counterBadge || result.counterBadge.text !== '10+ Jahre Erfahrung' || result.counterBadge.position !== (width === 1200 ? 'absolute' : 'static') || result.counterBadge.background !== 'rgb(196, 162, 167)' || result.counterBadge.color !== 'rgb(255, 255, 255)' || (width === 1200 ? result.counterBadge.left >= result.counterBadge.imageLeft || result.counterBadge.top < result.counterBadge.imageTop || result.counterBadge.top >= result.counterBadge.imageBottom : Math.abs(result.counterBadge.left - result.counterBadge.imageLeft) > 2 || result.counterBadge.top < result.counterBadge.imageBottom - 2)) throw new Error(`Home counter is not the final-value rose image badge: ${JSON.stringify(result.counterBadge)}`);
       if (width === 1200 && result.offerCardHeight < 700) throw new Error(`Desktop offer cards remain too short: ${result.offerCardHeight}px`);
+      if (result.offerGeometry.length !== 3 || result.offerGeometry.some((card) => card.borderWidth < 1 || card.borderStyle !== 'solid') || Math.max(...result.offerGeometry.map((card) => card.arrowOffset)) - Math.min(...result.offerGeometry.map((card) => card.arrowOffset)) > 2) throw new Error(`Offer cards do not have a bottom border and bottom-aligned arrows: ${JSON.stringify(result.offerGeometry)}`);
+      if (result.footerSurface !== 'rgb(255, 255, 255)' || result.newsletterSurface !== 'rgba(0, 0, 0, 0)' || result.newsletterButtonSurface !== 'rgb(196, 162, 167)') throw new Error(`Home footer/newsletter surfaces mismatch: ${result.footerSurface}/${result.newsletterSurface}/${result.newsletterButtonSurface}`);
+      if (result.footerSocial.length !== 2 || result.footerSocial.some((link) => !['Instagram', 'Facebook'].includes(link.text) || link.width !== 36 || link.height !== 36 || link.background !== 'rgb(5, 5, 5)' || link.radius !== '50%' || !link.icon || link.icon === 'none')) throw new Error(`Home social links are not accessible round icon controls: ${JSON.stringify(result.footerSocial)}`);
       if (width === 1200 && (!result.offerImageVisible || !result.offerImageLoaded)) throw new Error('Desktop offer image is not visible and loaded');
       if (result.arrows.length !== 3 || result.arrows.some((arrow) => !arrow.local || !arrow.visible || !arrow.round)) throw new Error(`Home arrows are not visible, round, and local: ${JSON.stringify(result.arrows)}`);
       if (result.contactHeading !== 'Kontakt') throw new Error(`Contact heading mismatch: ${result.contactHeading}`);
@@ -74,10 +116,18 @@ const { chromium } = require('/tmp/sally-browser-qa/runtime/node_modules/playwri
         const fallbackRoot = document.createElement('div'); fallbackRoot.className = 'sally-divi-placeholder';
         for (let i = 0; i < 5; i++) fallbackRoot.append(document.createElement('section'));
         const section = document.createElement('section'); const row = document.createElement('div'); row.className = 'sally-divi-row'; const column = document.createElement('div'); column.className = 'sally-divi-column'; const icon = document.createElement('div'); icon.className = 'contact-mail-icon'; column.append(icon); row.append(column); section.append(row); fallbackRoot.append(section); document.body.append(fallbackRoot);
-        const result = { button: getComputedStyle(button).display !== 'none', widget: getComputedStyle(widget).display !== 'none', fallbackIcon: getComputedStyle(icon).display !== 'none' };
+        const signature = (root) => root ? {
+          branding: root.querySelector('.footer-branding')?.textContent.trim() || '',
+          newsletter: root.querySelector('.newsletter-cta')?.textContent.trim() || '',
+          navigation: root.querySelector('.footer-navigation')?.textContent.trim() || '',
+          social: [...root.querySelectorAll('.footer-social a')].map((link) => [link.textContent.trim(), link.href]),
+          copyright: root.querySelector('.footer-copyright')?.textContent.trim() || '',
+          placeholder: root.querySelector('.newsletter-button-placeholder')?.getAttribute('aria-disabled') || '',
+        } : null;
+        const result = { button: getComputedStyle(button).display !== 'none', widget: getComputedStyle(widget).display !== 'none', fallbackIcon: getComputedStyle(icon).display !== 'none', footerPreserved: JSON.stringify(signature(document.querySelector('.site-footer'))) === JSON.stringify(window.__sallyFooterBefore) };
         button.remove(); widget.remove(); fallbackRoot.remove(); return result;
       });
-      if (!editorSafe.button || !editorSafe.widget || !editorSafe.fallbackIcon) throw new Error(`Editor-safe visibility regression: ${JSON.stringify(editorSafe)}`);
+      if (!editorSafe.button || !editorSafe.widget || !editorSafe.fallbackIcon || !editorSafe.footerPreserved) throw new Error(`Editor-safe/content preservation regression: ${JSON.stringify(editorSafe)}`);
       const menuLinks = page.locator('.site-navigation .site-menu > li > a');
       if (width === 1200) {
         if (await menuLinks.count() < 4 || !(await page.locator('.site-navigation').isVisible())) throw new Error('Desktop primary menu is not visible');

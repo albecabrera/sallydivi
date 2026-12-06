@@ -55,6 +55,74 @@ function sally_home_safe_url( $url ) {
 	return is_string( $url ) && '' !== $url && esc_url_raw( $url ) === $url;
 }
 
+function sally_home_instagram_url_safe( $url ) {
+	if ( ! is_string( $url ) || '' === $url || esc_url_raw( $url ) !== $url ) { return false; }
+	$parts = wp_parse_url( $url );
+	return is_array( $parts ) && 'https' === strtolower( (string) ( $parts['scheme'] ?? '' ) ) && 'www.instagram.com' === strtolower( (string) ( $parts['host'] ?? '' ) ) && ! isset( $parts['port'] ) && ! isset( $parts['user'] ) && ! isset( $parts['pass'] ) && ! isset( $parts['fragment'] ) && (bool) preg_match( '#^/(?:p|reel|tv)/[A-Za-z0-9._-]+/?$#', (string) ( $parts['path'] ?? '' ) );
+}
+
+function sally_home_instagram_profile_url_safe( $url ) {
+	if ( ! is_string( $url ) || '' === $url || esc_url_raw( $url ) !== $url ) { return false; }
+	$parts = wp_parse_url( $url );
+	return is_array( $parts ) && 'https' === strtolower( (string) ( $parts['scheme'] ?? '' ) ) && 'www.instagram.com' === strtolower( (string) ( $parts['host'] ?? '' ) ) && ! isset( $parts['port'] ) && ! isset( $parts['user'] ) && ! isset( $parts['pass'] ) && ! isset( $parts['query'] ) && ! isset( $parts['fragment'] ) && (bool) preg_match( '#^/[A-Za-z0-9._]+/?$#', (string) ( $parts['path'] ?? '' ) );
+}
+
+function sally_home_instagram_group( $class, $children ) {
+	$escaped_class = esc_attr( $class );
+	return array( 'blockName' => 'core/group', 'attrs' => array( 'className' => $class ), 'innerBlocks' => $children, 'innerHTML' => '<div class="wp-block-group ' . $escaped_class . '"></div>', 'innerContent' => array_merge( array( '<div class="wp-block-group ' . $escaped_class . '">' ), array_fill( 0, count( $children ), null ), array( '</div>' ) ) );
+}
+
+function sally_home_add_group_class( $group, $extra_class ) {
+	if ( ! is_array( $group ) || 'core/group' !== ( $group['blockName'] ?? '' ) || ! isset( $group['attrs']['className'] ) ) { return $group; }
+	$existing = (string) $group['attrs']['className']; $updated = trim( $existing . ' ' . $extra_class ); $old_html = 'class="wp-block-group ' . esc_attr( $existing ) . '"'; $new_html = 'class="wp-block-group ' . esc_attr( $updated ) . '"';
+	$group['attrs']['className'] = $updated; $group['innerHTML'] = str_replace( $old_html, $new_html, $group['innerHTML'] );
+	foreach ( $group['innerContent'] as $index => $fragment ) { if ( is_string( $fragment ) ) { $group['innerContent'][ $index ] = str_replace( $old_html, $new_html, $fragment ); } }
+	return $group;
+}
+
+function sally_home_instagram_follow_block( $url ) {
+	if ( ! sally_home_instagram_profile_url_safe( $url ) ) { return null; }
+	$link = '<div class="wp-block-button sally-home-instagram-follow"><a class="wp-block-button__link wp-element-button" href="' . esc_attr( $url ) . '">Auf Instagram folgen</a></div>';
+	return sally_home_leaf( 'core/button', array( 'url' => $url, 'className' => 'sally-home-instagram-follow' ), $link );
+}
+
+function sally_home_instagram_feed_blocks( $configured, $profile_url = null ) {
+	if ( ! is_array( $configured ) || 4 !== count( $configured ) ) { return array( 'available' => false, 'cards' => array(), 'blocks' => array( sally_home_leaf( 'core/paragraph', array( 'className' => 'sally-home-instagram-missing' ), '<p class="sally-home-instagram-missing">Instagram-Feed derzeit nicht verfügbar: Lokale Daten fehlen oder sind ungültig.</p>' ) ), 'message' => 'Instagram-Feed derzeit nicht verfügbar: Lokale Daten fehlen oder sind ungültig.' ); }
+	$urls = array_values( $configured );
+	foreach ( $urls as $url ) { if ( ! is_string( $url ) || ! sally_home_instagram_url_safe( $url ) ) { return sally_home_instagram_feed_blocks( array() ); } }
+	if ( count( array_unique( $urls ) ) !== 4 ) { return sally_home_instagram_feed_blocks( array() ); }
+	if ( null === $profile_url && function_exists( 'get_theme_mod' ) ) { $profile_url = get_theme_mod( 'sally_theme_footer_instagram', 'https://www.instagram.com/sally_bolinger/' ); }
+	$cards = array();
+	foreach ( $urls as $url ) {
+		$link = '<div class="wp-block-button sally-home-instagram-card-link"><a class="wp-block-button__link wp-element-button" href="' . esc_attr( $url ) . '"><span class="sally-home-instagram-icon" aria-hidden="true">◎</span><span>Beitrag ansehen</span></a></div>';
+		$cards[] = sally_home_instagram_group( 'sally-home-instagram-card', array( sally_home_leaf( 'core/button', array( 'url' => $url, 'className' => 'sally-home-instagram-card-link' ), $link ) ) );
+	}
+	$blocks = array( sally_home_instagram_group( 'sally-home-instagram-grid', $cards ) ); $follow = sally_home_instagram_follow_block( $profile_url ); if ( $follow ) { $blocks[] = $follow; }
+	return array( 'available' => true, 'cards' => $cards, 'blocks' => $blocks, 'message' => '' );
+}
+
+function sally_home_block_contains_text( $block, $text ) {
+	if ( ! is_array( $block ) ) { return false; }
+	if ( false !== strpos( wp_strip_all_tags( (string) ( $block['innerHTML'] ?? '' ) ), $text ) ) { return true; }
+	foreach ( (array) ( $block['innerBlocks'] ?? array() ) as $child ) { if ( sally_home_block_contains_text( $child, $text ) ) { return true; } }
+	return false;
+}
+
+function sally_home_insert_instagram_feed( &$blocks, $feed ) {
+	foreach ( $blocks as &$block ) {
+		$class = (string) ( $block['attrs']['className'] ?? '' );
+		if ( 'core/group' === ( $block['blockName'] ?? '' ) && false !== strpos( ' ' . $class . ' ', ' sally-divi-section ' ) && sally_home_block_contains_text( $block, 'Meine letzt' ) ) {
+			$block['innerBlocks'][] = sally_home_instagram_group( 'sally-home-instagram-feed', $feed['blocks'] );
+			$closing = array_pop( $block['innerContent'] );
+			$block['innerContent'][] = null;
+			$block['innerContent'][] = $closing;
+			return true;
+		}
+		if ( ! empty( $block['innerBlocks'] ) && sally_home_insert_instagram_feed( $block['innerBlocks'], $feed ) ) { return true; }
+	}
+	return false;
+}
+
 function sally_home_warning( &$warnings, $path, $code, $message = '' ) {
 	$item = array( 'path' => $path, 'code' => $code );
 	if ( '' !== $message ) { $item['message'] = $message; }
@@ -87,7 +155,7 @@ function sally_home_localize_url( $url ) {
 function sally_home_button( $value, $path, &$warnings, &$errors ) {
 	if ( ! is_array( $value ) || ! isset( $value['text'] ) || ! is_string( $value['text'] ) ) { sally_home_error( 'Home button is malformed.', 'sally_home_malformed', $path, $errors ); return null; }
 	$url = $value['linkUrl'] ?? $value['url'] ?? ''; $url = sally_home_localize_url( $url );
-	if ( '' === $url ) { sally_home_warning( $warnings, $path, 'sally_home_button_no_destination' ); return sally_home_leaf( 'core/paragraph', array(), '<p>' . esc_html( sally_services_decode_divi_text( $value['text'] ) ) . '</p>' ); }
+	if ( '' === $url ) { sally_home_warning( $warnings, $path, 'sally_home_button_no_destination' ); return sally_home_leaf( 'core/paragraph', array( 'className' => 'sally-home-no-destination-cta' ), '<p class="sally-home-no-destination-cta">' . esc_html( sally_services_decode_divi_text( $value['text'] ) ) . '</p>' ); }
 	if ( ! sally_home_safe_url( $url ) || ( isset( $value['linkUrl'], $value['url'] ) && $value['linkUrl'] !== $value['url'] ) ) { sally_home_error( 'Home button URL cannot be preserved safely.', 'sally_home_unsafe_button', $path, $errors ); return null; }
 	$target = $value['linkTarget'] ?? $value['target'] ?? '';
 	if ( ! is_string( $target ) || ! in_array( $target, array( '', 'off', 'on', '_self', '_blank' ), true ) ) { sally_home_error( 'Home button target cannot be preserved safely.', 'sally_home_unsafe_button', $path, $errors ); return null; }
@@ -171,7 +239,7 @@ function sally_home_convert( $blocks, &$warnings, &$errors, $path = 'content', $
 		} elseif ( 'divi/image' === $name ) { $item = sally_home_image( sally_home_value( $block, 'image', array() ), $p . '.attrs.image.innerContent.desktop.value', $warnings, $errors ); if ( $item ) { $out[] = $item; }
 		} elseif ( 'divi/button' === $name ) { $item = sally_home_button( sally_home_value( $block, 'button', array() ), $p . '.attrs.button.innerContent.desktop.value', $warnings, $errors ); if ( $item ) { $out[] = $item; }
 		} elseif ( 'divi/blurb' === $name ) { $item = sally_home_blurb( $block, $warnings, $p, $errors ); if ( $item ) { $out[] = $item; }
-		} elseif ( 'divi/number-counter' === $name ) { $item = sally_about_number( $block, $warnings, $p ); if ( is_wp_error( $item ) ) { sally_home_error( $item->get_error_message(), $item->get_error_code(), $p, $errors ); } else { $out[] = $item; }
+		} elseif ( 'divi/number-counter' === $name ) { $item = sally_about_number( $block, $warnings, $p ); if ( is_wp_error( $item ) ) { sally_home_error( $item->get_error_message(), $item->get_error_code(), $p, $errors ); } else { $out[] = sally_home_add_group_class( $item, 'sally-home-counter' ); }
 		} elseif ( 'divi/icon' === $name ) { $item = sally_home_icon_arrow( $block, $p, $warnings, $errors ); if ( $item ) { $out[] = $item; }
 		} elseif ( 'divi/code' === $name ) { $html = sally_home_value( $block, 'content', '' ); $safe_html = sally_home_safe_html( $html ); if ( false === $safe_html ) { sally_home_error( 'Home code module contains unsafe HTML or a shortcode.', 'sally_home_unsafe_html', $p, $errors ); } else { sally_home_warning( $warnings, $p, 'sally_home_code_partial', 'Safe HTML is preserved as editable HTML; scripts, shortcodes and unsafe markup are not.' ); $out[] = sally_home_leaf( 'core/html', array(), $safe_html ); }
 		} elseif ( 'divi/contact-form' === $name ) { $plan = sally_simple_contact_plan( $block, SALLY_HOME_PAGE_ID ); if ( is_wp_error( $plan ) ) { $code = 'sally_simple_contact_unsupported_rule' === $plan->get_error_code() ? 'sally_home_unsupported_conditional_attributes' : 'sally_home_unsupported_contact_form'; sally_home_error( 'Home WPForms mapping cannot preserve the source form safely: ' . $plan->get_error_message(), $code, $p, $errors ); } else { $hash = $plan['source_hash']; $form_id = $form_map[ $hash ] ?? 0; if ( ! is_int( $form_id ) || $form_id < 1 ) { sally_home_error( 'No unique clone WPForms form matches the Home source hash.', 'sally_home_form_mapping_missing', $p, $errors ); } else { $source_title = sally_home_value( $block, 'title', '' ); $empty_source_title = is_string( $source_title ) && '' === $source_title; if ( $empty_source_title ) { $out[] = sally_home_leaf( 'core/heading', array( 'level' => 2 ), '<h2>Kontakt</h2>' ); } $title_attribute = $empty_source_title ? 'false' : 'true'; $shortcode = '[wpforms id="' . (int) $form_id . '" title="' . $title_attribute . '" description="false"]'; $out[] = sally_home_leaf( 'core/shortcode', array( 'text' => $shortcode ), $shortcode ); } }

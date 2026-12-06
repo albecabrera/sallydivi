@@ -51,6 +51,10 @@ function sally_preview_home_report( $id, $content ) {
 		return array( 'mode' => 'partial', 'page' => array( 'id' => (int) $id, 'slug' => 'home' ), 'content' => '', 'manifest' => array( 'text' => array(), 'links' => array() ), 'warnings' => array(), 'errors' => array( array( 'path' => 'content', 'code' => $form_map->get_error_code(), 'message' => $form_map->get_error_message() ) ), 'parity' => 'unverified', 'visual_fidelity' => 'partial: Home form requires a verified clone mapping.' );
 	}
 	$warnings = array(); $errors = array(); $converted = sally_home_convert( parse_blocks( $content ), $warnings, $errors, 'content', $form_map );
+	$instagram = sally_home_instagram_feed_blocks( get_option( 'bh_ig_manual_urls', null ) );
+	$inserted = sally_home_insert_instagram_feed( $converted, $instagram );
+	if ( ! $inserted ) { $converted = array_merge( $converted, $instagram['blocks'] ); }
+	if ( ! $instagram['available'] ) { sally_home_warning( $warnings, 'content.instagram_feed', 'sally_home_instagram_feed_unavailable', $instagram['message'] ); }
 	$text = array(); $links = array(); sally_home_manifest( parse_blocks( $content ), $text, $links );
 	$report = array( 'mode' => 'partial', 'page' => array( 'id' => (int) $id, 'slug' => 'home' ), 'content' => serialize_blocks( $converted ), 'manifest' => array( 'text' => array_values( array_unique( $text ) ), 'links' => array_values( array_unique( $links ) ) ), 'warnings' => $warnings, 'errors' => $errors );
 	$valid = sally_preview_home_validate( parse_blocks( $report['content'] ) ); if ( is_wp_error( $valid ) ) { return $valid; }
