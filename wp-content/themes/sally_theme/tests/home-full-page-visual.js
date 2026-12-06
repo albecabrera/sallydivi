@@ -52,6 +52,9 @@ const { chromium } = require('/tmp/sally-browser-qa/runtime/node_modules/playwri
           overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           heroImageVisible: Boolean(hero?.querySelector('.wp-block-image') && getComputedStyle(hero.querySelector('.wp-block-image')).display !== 'none'),
           heroImageLoaded: Boolean(hero?.querySelector('.wp-block-image img')?.naturalWidth),
+          heroImageGeometry: (() => { const image = hero?.querySelector('.wp-block-image img'); const rect = image?.getBoundingClientRect(); return rect ? { left: rect.left, top: rect.top + scrollY, width: rect.width, height: rect.height } : null; })(),
+          heroTitleGeometry: (() => { const heading = hero?.querySelector('h1'); const rect = heading?.getBoundingClientRect(); const style = heading && getComputedStyle(heading); return rect ? { left: rect.left, top: rect.top + scrollY, width: rect.width, height: rect.height, fontSize: style.fontSize, lineHeight: style.lineHeight } : null; })(),
+          heroSubheadingStyles: [...(hero?.querySelectorAll(':scope > h3') || [])].map((heading) => { const style = getComputedStyle(heading); return { fontSize: style.fontSize, lineHeight: style.lineHeight }; }),
           heroImageRight: hero?.querySelector('.wp-block-image')?.getBoundingClientRect().right || 0,
           heroTextLeft: hero?.querySelector('h1')?.getBoundingClientRect().left || 0,
           sectionHeadingSize: parseFloat(getComputedStyle(sections[3]?.querySelector('h2')).fontSize || '0'),
@@ -68,6 +71,7 @@ const { chromium } = require('/tmp/sally-browser-qa/runtime/node_modules/playwri
           arrows: [...document.querySelectorAll('.sally-home-arrow a')].map((link) => { const r = link.getBoundingClientRect(); return { local: new URL(link.href, location.href).origin === location.origin, visible: getComputedStyle(link).display !== 'none' && r.width > 0 && r.height > 0, round: Math.abs(r.width - r.height) < 1 }; }),
           contactHeading: sections[5]?.querySelector('h2')?.textContent.trim() || '',
           editorialImageHeight: sections[1]?.querySelector(':scope > .sally-divi-column:first-child img')?.getBoundingClientRect().height || 0,
+          editorialImageGeometry: sections.slice(1, 3).map((section) => { const image = section.querySelector(':scope > .sally-divi-column:first-child img'); const rect = image?.getBoundingClientRect(); return { width: rect?.width || 0, height: rect?.height || 0 }; }),
           footerBefore,
           footerSurface: footer ? getComputedStyle(footer).backgroundColor : '',
           newsletterSurface: footer ? getComputedStyle(footer.querySelector('.newsletter-cta')).backgroundColor : '',
@@ -95,7 +99,8 @@ const { chromium } = require('/tmp/sally-browser-qa/runtime/node_modules/playwri
       if (result.socialSurface !== 'rgb(255, 255, 255)') throw new Error(`${width}px Home social surface mismatch: ${result.socialSurface}`);
       if (result.newsletterForm || !result.newsletterDisabled) throw new Error(`${width}px Home newsletter disabled/inactive semantics changed`);
       if (!result.heroImageVisible || !result.heroImageLoaded) throw new Error(`${width}px Home portrait is not visible and loaded: ${JSON.stringify(result)}`);
-      if (result.heroHeight < 520 || result.heroHeight > (width === 390 ? 700 : 560)) throw new Error(`${width}px hero height mismatch: ${result.heroHeight}`);
+      if (result.heroHeight < (width === 390 ? 750 : 520) || result.heroHeight > (width === 390 ? 790 : 560)) throw new Error(`${width}px hero height mismatch: ${result.heroHeight}`);
+      if (width === 390 && (!result.heroImageGeometry || Math.abs(result.heroImageGeometry.left + 15) > 2 || Math.abs(result.heroImageGeometry.top - 100) > 2 || Math.abs(result.heroImageGeometry.width - 300) > 2 || Math.abs(result.heroImageGeometry.height - 300) > 2 || !result.heroTitleGeometry || Math.abs(result.heroTitleGeometry.left - 23) > 2 || Math.abs(result.heroTitleGeometry.top - 450) > 2 || Math.abs(result.heroTitleGeometry.width - 343) > 2 || Math.abs(result.heroTitleGeometry.height - 82) > 2 || result.heroTitleGeometry.fontSize !== '30px' || result.heroTitleGeometry.lineHeight !== '36px' || result.heroSubheadingStyles.some((style) => style.fontSize !== '22px' || style.lineHeight !== '26.4px'))) throw new Error(`Mobile hero does not match the measured Divi geometry: ${JSON.stringify({ image: result.heroImageGeometry, title: result.heroTitleGeometry, subheadings: result.heroSubheadingStyles })}`);
       if (width === 1200 && result.heroTextLeft <= result.heroImageRight) throw new Error(`Desktop hero text overlaps portrait: text=${result.heroTextLeft}, imageRight=${result.heroImageRight}`);
       if (width === 1200 && result.sectionHeadingSize < 30) throw new Error(`Desktop section heading remains too small: ${result.sectionHeadingSize}px`);
       if (width === 1200 && result.editorialHeadingSize < 36) throw new Error(`Desktop editorial heading remains too small: ${result.editorialHeadingSize}px`);
@@ -120,6 +125,8 @@ const { chromium } = require('/tmp/sally-browser-qa/runtime/node_modules/playwri
       const expectedContactWidth = width === 1200 ? 900 : 312;
       if (result.contactForm.sectionPadding !== expectedContactPadding || Math.abs(result.contactForm.rowWidth - expectedContactWidth) > 2 || Math.abs(result.contactForm.rowHeight - 590) > 2) throw new Error(`${width}px source contact layout mismatch: ${JSON.stringify(result.contactForm)}`);
       if (width === 1200 && result.editorialImageHeight < 500) throw new Error(`First editorial image remains too short: ${result.editorialImageHeight}px`);
+      const expectedEditorialImages = width === 1200 ? [[510, 630], [510, 821]] : [[351, 294], [351, 439]];
+      if (result.editorialImageGeometry.length !== 2 || result.editorialImageGeometry.some((image, index) => Math.abs(image.width - expectedEditorialImages[index][0]) > 2 || Math.abs(image.height - expectedEditorialImages[index][1]) > 2)) throw new Error(`${width}px source editorial image geometry mismatch: ${JSON.stringify(result.editorialImageGeometry)}`);
       if (!result.contactForm.title) throw new Error('Contact form heading is missing');
       if (width === 390 && result.overflow) throw new Error('Mobile Home overflows horizontally');
       const focusVisible = await page.evaluate(() => { const link = document.querySelector('.sally-home-arrow a'); link.focus({ focusVisible: true }); const style = getComputedStyle(link); return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2; });
