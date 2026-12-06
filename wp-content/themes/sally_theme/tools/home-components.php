@@ -51,6 +51,70 @@ function sally_home_safe_html( $html ) {
 	return $clean === '' && '' !== trim( $html ) ? false : $clean;
 }
 
+function sally_home_html_is_balanced( $html ) {
+	if ( ! is_string( $html ) ) { return false; }
+	$void_tags = array_fill_keys( array( 'br', 'img' ), true );
+	$allowed_tags = array_fill_keys( array( 'a', 'article', 'br', 'div', 'em', 'figure', 'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'strong', 'svg', 'rect', 'polyline' ), true );
+	$stack = array(); $length = strlen( $html );
+	for ( $index = 0; $index < $length; ) {
+		if ( '<' !== $html[ $index ] ) { ++$index; continue; }
+		if ( '<!--' === substr( $html, $index, 4 ) ) { $comment_end = strpos( $html, '-->', $index + 4 ); if ( false === $comment_end ) { return false; } $index = $comment_end + 3; continue; }
+		$next = $html[ $index + 1 ] ?? '';
+		if ( '' === $next ) { return false; }
+		if ( ! preg_match( '/[A-Za-z\/?!]/', $next ) ) { ++$index; continue; }
+		$quote = null;
+		for ( $end = $index + 1; $end < $length; ++$end ) {
+			$character = $html[ $end ];
+			if ( null !== $quote ) { if ( $character === $quote ) { $quote = null; } continue; }
+			if ( '"' === $character || "'" === $character ) { $quote = $character; continue; }
+			if ( '>' === $character ) { break; }
+		}
+		if ( $end >= $length || null !== $quote ) { return false; }
+		$token = substr( $html, $index, $end - $index + 1 );
+		if ( preg_match( '/^<\s*\/\s*([a-z][a-z0-9:-]*)\s*>$/i', $token, $matches ) ) {
+			$name = strtolower( $matches[1] );
+			if ( ! isset( $allowed_tags[ $name ] ) || empty( $stack ) || array_pop( $stack ) !== $name ) { return false; }
+		} elseif ( preg_match( '/^<\s*([a-z][a-z0-9:-]*)\b/i', $token, $matches ) ) {
+			$name = strtolower( $matches[1] ); $self_closing = (bool) preg_match( '/\/\s*>$/', $token );
+			if ( ! isset( $allowed_tags[ $name ] ) || ( $self_closing && ! isset( $void_tags[ $name ] ) ) ) { return false; }
+			if ( ! isset( $void_tags[ $name ] ) ) { $stack[] = $name; }
+		} else { return false; }
+		$index = $end + 1;
+	}
+	return empty( $stack );
+}
+
+function sally_home_text_blocks( $html, $path, &$errors ) {
+	$safe = sally_home_safe_html( $html );
+	if ( false === $safe ) { sally_home_error( 'Home slider text contains unsafe HTML or a shortcode.', 'sally_home_unsafe_html', $path, $errors ); return array(); }
+	if ( ! sally_home_html_is_balanced( $html ) ) { sally_home_error( 'Home slider text contains malformed or unsupported HTML.', 'sally_home_malformed_html', $path, $errors ); return array(); }
+	if ( ! class_exists( 'DOMDocument' ) ) { sally_home_error( 'Home slider text cannot be parsed into editable blocks.', 'sally_home_html_parser_unavailable', $path, $errors ); return array(); }
+	$document = new DOMDocument( '1.0', 'UTF-8' );
+	$previous = libxml_use_internal_errors( true );
+	$loaded = $document->loadHTML( '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="sally-home-text-root">' . $safe . '</div></body></html>', LIBXML_NONET | LIBXML_HTML_NODEFDTD );
+	$parse_errors = libxml_get_errors(); libxml_clear_errors(); libxml_use_internal_errors( $previous );
+	if ( ! $loaded ) { sally_home_error( 'Home slider text could not be parsed safely.', 'sally_home_unsupported_slide_content', $path, $errors ); return array(); }
+	foreach ( $parse_errors as $parse_error ) { if ( LIBXML_ERR_ERROR <= $parse_error->level ) { sally_home_error( 'Home slider text contains malformed HTML.', 'sally_home_unsupported_slide_content', $path, $errors ); return array(); } }
+	$root = ( new DOMXPath( $document ) )->query( '//*[@id="sally-home-text-root"]' )->item( 0 );
+	if ( ! $root ) { sally_home_error( 'Home slider text wrapper was not found.', 'sally_home_unsupported_slide_content', $path, $errors ); return array(); }
+	$normalize = static function ( $text ) { $decoded = html_entity_decode( (string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); $normalized = preg_replace( '/\\s+/u', ' ', trim( $decoded ) ); return is_string( $normalized ) ? $normalized : ''; };
+	$blocks = array(); $source_text = array();
+	foreach ( $root->childNodes as $node ) {
+		if ( $node instanceof DOMComment ) { continue; }
+		if ( $node instanceof DOMText ) { $text = $normalize( $node->wholeText ); if ( '' === $text ) { continue; } $source_text[] = $text; $blocks[] = sally_home_leaf( 'core/paragraph', array(), '<p>' . esc_html( $text ) . '</p>' ); continue; }
+		if ( ! $node instanceof DOMElement ) { sally_home_error( 'Home slider text contains an unsupported node.', 'sally_home_unsupported_slide_content', $path, $errors ); return array(); }
+		$tag = strtolower( $node->tagName );
+		if ( ! preg_match( '/^h[1-6]$/', $tag ) && 'p' !== $tag ) { sally_home_error( 'Home slider text contains an unsupported top-level element.', 'sally_home_unsupported_slide_content', $path, $errors ); return array(); }
+		$text = $normalize( $node->textContent ); if ( '' === $text ) { continue; } $source_text[] = $text;
+		$inner = ''; foreach ( $node->childNodes as $child ) { $inner .= $document->saveHTML( $child ); }
+		if ( preg_match( '/^h[12]$/', $tag ) ) { $level = (int) substr( $tag, 1 ); $blocks[] = sally_home_leaf( 'core/heading', array( 'level' => $level ), '<' . $tag . '>' . $inner . '</' . $tag . '>' ); }
+		else { $blocks[] = sally_home_leaf( 'core/paragraph', array(), '<p>' . $inner . '</p>' ); }
+	}
+	$block_text = array_map( static function ( $block ) use ( $normalize ) { return $normalize( wp_strip_all_tags( $block['innerHTML'] ?? '' ) ); }, $blocks );
+	if ( $source_text !== $block_text ) { sally_home_error( 'Home slider text changed while converting to editable blocks.', 'sally_home_text_conversion_mismatch', $path, $errors ); return array(); }
+	return $blocks;
+}
+
 function sally_home_safe_url( $url ) {
 	return is_string( $url ) && '' !== $url && esc_url_raw( $url ) === $url;
 }
@@ -67,10 +131,12 @@ function sally_home_instagram_profile_url_safe( $url ) {
 	return is_array( $parts ) && 'https' === strtolower( (string) ( $parts['scheme'] ?? '' ) ) && 'www.instagram.com' === strtolower( (string) ( $parts['host'] ?? '' ) ) && ! isset( $parts['port'] ) && ! isset( $parts['user'] ) && ! isset( $parts['pass'] ) && ! isset( $parts['query'] ) && ! isset( $parts['fragment'] ) && (bool) preg_match( '#^/[A-Za-z0-9._]+/?$#', (string) ( $parts['path'] ?? '' ) );
 }
 
-function sally_home_instagram_group( $class, $children ) {
+function sally_home_group( $class, $children ) {
 	$escaped_class = esc_attr( $class );
 	return array( 'blockName' => 'core/group', 'attrs' => array( 'className' => $class ), 'innerBlocks' => $children, 'innerHTML' => '<div class="wp-block-group ' . $escaped_class . '"></div>', 'innerContent' => array_merge( array( '<div class="wp-block-group ' . $escaped_class . '">' ), array_fill( 0, count( $children ), null ), array( '</div>' ) ) );
 }
+
+function sally_home_instagram_group( $class, $children ) { return sally_home_group( $class, $children ); }
 
 function sally_home_add_group_class( $group, $extra_class ) {
 	if ( ! is_array( $group ) || 'core/group' !== ( $group['blockName'] ?? '' ) || ! isset( $group['attrs']['className'] ) ) { return $group; }
@@ -187,14 +253,11 @@ function sally_home_column_background( $block, $path, &$warnings, &$errors ) {
 
 function sally_home_slide( $block, $path, &$warnings, &$errors ) {
 	$content = sally_home_value( $block, 'content', '' );
-	$children = array();
-	if ( is_string( $content ) && '' !== trim( $content ) ) {
-		$safe_content = sally_home_safe_html( $content );
-		if ( false === $safe_content ) { sally_home_error( 'Home slider content contains unsafe HTML or a shortcode.', 'sally_home_unsafe_html', $path . '.attrs.content.innerContent.desktop.value', $errors ); }
-		else { $children[] = sally_home_leaf( 'core/freeform', array(), $safe_content ); }
-	}
+	$children = array(); $copy = array();
+	if ( is_string( $content ) && '' !== trim( $content ) ) { $copy = sally_home_text_blocks( $content, $path . '.attrs.content.innerContent.desktop.value', $errors ); }
 	$image = sally_home_image( sally_home_value( $block, 'image', array() ), $path . '.attrs.image.innerContent.desktop.value', $warnings, $errors ); if ( $image ) { $children[] = $image; }
-	$button = sally_home_button( sally_home_value( $block, 'button', array() ), $path . '.attrs.button.innerContent.desktop.value', $warnings, $errors ); if ( $button ) { $children[] = $button; }
+	$button = sally_home_button( sally_home_value( $block, 'button', array() ), $path . '.attrs.button.innerContent.desktop.value', $warnings, $errors ); if ( $button ) { $copy[] = $button; }
+	if ( $copy ) { $children[] = sally_home_group( 'sally-home-slide-copy', $copy ); }
 	return sally_home_slider_group( $children, 'sally-home-slide' );
 }
 
