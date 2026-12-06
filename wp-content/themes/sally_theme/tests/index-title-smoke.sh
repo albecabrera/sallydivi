@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 ROOT=${SALLY_PREVIEW_URL:-http://127.0.0.1:8787}
-for pair in 'services|Meine Angebote' 'ueber-uns|Klarheit in den Wechseljahren' '|Home' 'contact-us|Contact Us' 'datenschutz|Datenschutz'; do
+for pair in 'services|Meine Angebote' 'ueber-uns|Klarheit in den Wechseljahren' '|Klarheit statt Chaos in den Wechseljahren' 'contact-us|Contact Us' 'datenschutz|Datenschutz' 'blog|Blog'; do
 	route=${pair%%|*}; expected=${pair#*|}
 	body=$(mktemp /tmp/sally-title-smoke.XXXXXX)
 	trap 'rm -f "$body"' EXIT INT TERM

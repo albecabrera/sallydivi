@@ -62,7 +62,9 @@ sally_theme_header_assert( false !== strpos( $header, '<nav' ), 'Navigation land
 sally_theme_header_assert( false !== strpos( get_custom_logo(), 'https://example.test/logo.svg' ), 'Configured custom logo API is not available.' );
 sally_theme_header_assert( false !== strpos( $header, 'aria-controls="site-navigation"' ), 'Mobile control does not identify the navigation.' );
 sally_theme_header_assert( false !== strpos( $header, 'aria-expanded="false"' ), 'Mobile control is not keyboard-state aware.' );
-sally_theme_header_assert( false === strpos( $header, '<script>' ), 'Header must not rely on an inline script.' );
+$enhancement_script = strpos( $header, "<script>document.documentElement.classList.add('js');</script>" );
+$stylesheet_link    = strpos( $header, 'assets/header.css' );
+sally_theme_header_assert( false !== $enhancement_script && false !== $stylesheet_link && $enhancement_script < $stylesheet_link, 'JavaScript enhancement must be marked before responsive CSS to prevent menu layout shift.' );
 sally_theme_header_assert( false !== strpos( $header, 'class="site-navigation"' ), 'Navigation must be present in no-JS markup.' );
 sally_theme_header_assert( false !== strpos( $header, 'https://example.test/services/one' ), 'Nested menu links were not preserved.' );
 sally_theme_header_assert( false === strpos( $header, 'javascript:' ), 'Header contains an unsafe URL.' );
@@ -72,10 +74,14 @@ sally_theme_header_assert( false !== strpos( $css, '@media' ), 'Header CSS has n
 sally_theme_header_assert( false !== strpos( $css, ':focus-visible' ), 'Header CSS has no visible keyboard focus treatment.' );
 sally_theme_header_assert( false !== strpos( $css, '.js .site-navigation:not(.is-open)' ), 'Header CSS must hide mobile navigation only after enhancement.' );
 sally_theme_header_assert( false === strpos( $css, "\n\t.site-navigation:not(.is-open)" ), 'Header CSS must not hide navigation without JavaScript.' );
+sally_theme_header_assert( false !== strpos( $css, '@media (max-width: 900px)' ), 'The navigation must collapse before the measured 768px tablet width.' );
+sally_theme_header_assert( false !== strpos( $css, 'min-height: 44px' ), 'Mobile menu target must meet the 44px touch target.' );
 
 $script = file_get_contents( get_template_directory() . '/assets/header.js' );
-sally_theme_header_assert( false !== strpos( $script, "classList.add('js')" ), 'Header script must mark JavaScript enhancement.' );
+sally_theme_header_assert( false === strpos( $script, "classList.add('js')" ), 'The JavaScript marker must not be delayed until the footer script runs.' );
 sally_theme_header_assert( false !== strpos( $script, "setAttribute('aria-expanded'" ), 'Header script must update expanded state.' );
-sally_theme_header_assert( false !== strpos( $script, "classList.toggle('is-open'" ), 'Header script must toggle the navigation state.' );
+sally_theme_header_assert( false !== strpos( $script, "classList.add('is-open'" ) && false !== strpos( $script, "classList.remove('is-open'" ), 'Header script must open and close the navigation state.' );
+sally_theme_header_assert( false !== strpos( $script, "event.key === 'Escape'" ), 'The open menu must close on Escape.' );
+sally_theme_header_assert( false !== strpos( $script, 'toggle.focus()' ), 'Closing the menu with Escape must return focus to the toggle.' );
 
 WP_CLI::success( 'Header template, navigation, progressive enhancement and responsive asset contract passed.' );

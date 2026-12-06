@@ -6,6 +6,17 @@
  */
 get_header();
 
+if ( is_home() ) :
+	$posts_page_id = absint( get_option( 'page_for_posts' ) );
+	if ( $posts_page_id ) :
+		?>
+		<header class="archive-header">
+			<h1><?php echo esc_html( get_the_title( $posts_page_id ) ); ?></h1>
+		</header>
+		<?php
+	endif;
+endif;
+
 if ( have_posts() ) :
 	while ( have_posts() ) :
 		the_post();

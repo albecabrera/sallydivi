@@ -108,6 +108,12 @@ body.page-wechseljahrecoaching .sally-divi-column .wp-block-button__link:focus-v
 	}
 }
 
+@media (min-width: 768px) and (max-width: 1000px) {
+	body.page-wechseljahrecoaching .sally-divi-placeholder h1 {
+		font-size: clamp(1.5rem, 3.6vw, 2.25rem) !important;
+	}
+}
+
 body.page-onlinekurs .sally-divi-placeholder h1,
 body.page-onlinekurs .sally-divi-placeholder h2,
 body.page-onlinekurs .sally-divi-placeholder h3,
