@@ -21,7 +21,7 @@ A standalone, configurable WordPress theme for maintainable terminal-driven deve
 - T5 — Add independent MailerLite Classic newsletter signup for existing list without real test signup — S3, S5, S7 — implementation — commit b8c74c70
 - T6 — Add homepage thumbnail for WordPress Themes identification — S8 — implementation — commit 36d3ed6f
 - T8 — Align the Home first fold with the existing Divi reference — S5 — implementation — commit 2538bc8e
-- T9 — Prevent the coaching-page title from overflowing on mobile — S5 — implementation — commit pending
+- T9 — Prevent the coaching-page title from overflowing on mobile — S5 — implementation — commit 5be9392a
 - T3 — Verify isolated migration, editorial workflows, functionality and responsive appearance — S1-S8 — verification — in progress
 
 ## Log
@@ -75,3 +75,4 @@ A standalone, configurable WordPress theme for maintainable terminal-driven deve
 - L47: T8 review slice committed as 2538bc8e (11 files; 271 insertions, 12 deletions), containing the responsive global header/menu mapping, Home first-fold CSS, focused preview smoke and refreshed screenshot asset. Risk: none; the only shared surface changed is the global header explicitly included in the user's accepted scope. At the implementation commit, the feature branch reported 6,806 authored changed lines across 44 commits since origin/main; this slice is intentionally bounded, and the delivery shape remains a later user decision.
 - L48: Full-route mobile QA found 51px horizontal overflow on the Preview's Wechseljahrecoaching page. Differential measurement against the pre-T8 theme confirmed the same 390px viewport / 441px document width, so it is pre-existing, not a header regression. Preview DOM identifies the title H1's inline 42px font size and unbreakable compound word as the cause. T9 will apply a page-scoped mobile font-size correction; source site is not consulted or modified.
 - L49: T9 adds a mobile-only, page-scoped fluid H1 size on Wechseljahrecoaching, preserving its natural word wrapping instead of clipping. Preview Chromium 390x844 now reports document width 390 and title scrollWidth 310; all nine published Preview routes return HTTP 200 and show no horizontal overflow at 1200px and 390px. Risk: none; selector only targets the named coaching page at mobile widths. Source remains untouched.
+- L50: T9 review slice committed as 5be9392a (2 files; 8 insertions, 1 deletion), including the focused mobile correction and its task evidence. At that implementation commit, the feature branch reported 6,814 authored changed lines across 46 commits; publication/delivery shape remains the user's decision.
