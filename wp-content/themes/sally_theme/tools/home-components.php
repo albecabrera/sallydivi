@@ -73,9 +73,20 @@ function sally_home_image( $value, $path, &$warnings, &$errors ) {
 	return sally_home_leaf( 'core/image', $attrs, $html );
 }
 
+function sally_home_localize_url( $url ) {
+	if ( ! is_string( $url ) ) { return $url; }
+	$parts = wp_parse_url( $url );
+	if ( ! is_array( $parts ) || 'http' !== strtolower( (string) ( $parts['scheme'] ?? '' ) ) || 'localhost' !== strtolower( (string) ( $parts['host'] ?? '' ) ) || isset( $parts['port'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) { return $url; }
+	$source_prefix = '/sallydivi'; $source_path = (string) ( $parts['path'] ?? '/' );
+	if ( $source_path !== $source_prefix && 0 !== strpos( $source_path, $source_prefix . '/' ) ) { return $url; }
+	$path = substr( $source_path, strlen( $source_prefix ) ); if ( '' === $path ) { $path = '/'; }
+	$mapped = home_url( $path ); if ( isset( $parts['query'] ) ) { $mapped .= '?' . $parts['query']; } if ( isset( $parts['fragment'] ) ) { $mapped .= '#' . $parts['fragment']; }
+	return $mapped;
+}
+
 function sally_home_button( $value, $path, &$warnings, &$errors ) {
 	if ( ! is_array( $value ) || ! isset( $value['text'] ) || ! is_string( $value['text'] ) ) { sally_home_error( 'Home button is malformed.', 'sally_home_malformed', $path, $errors ); return null; }
-	$url = $value['linkUrl'] ?? $value['url'] ?? '';
+	$url = $value['linkUrl'] ?? $value['url'] ?? ''; $url = sally_home_localize_url( $url );
 	if ( '' === $url ) { sally_home_warning( $warnings, $path, 'sally_home_button_no_destination' ); return sally_home_leaf( 'core/paragraph', array(), '<p>' . esc_html( sally_services_decode_divi_text( $value['text'] ) ) . '</p>' ); }
 	if ( ! sally_home_safe_url( $url ) || ( isset( $value['linkUrl'], $value['url'] ) && $value['linkUrl'] !== $value['url'] ) ) { sally_home_error( 'Home button URL cannot be preserved safely.', 'sally_home_unsafe_button', $path, $errors ); return null; }
 	$target = $value['linkTarget'] ?? $value['target'] ?? '';
@@ -100,6 +111,12 @@ function sally_home_slider_group( $children, $class ) {
 	return $group;
 }
 
+function sally_home_column_background( $block, $path, &$warnings, &$errors ) {
+	$value = $block['attrs']['module']['decoration']['background']['desktop']['value']['image']['url'] ?? '';
+	if ( '' === $value ) { return null; }
+	return sally_home_image( array( 'src' => $value, 'alt' => '' ), $path . '.attrs.module.decoration.background.desktop.value.image.url', $warnings, $errors );
+}
+
 function sally_home_slide( $block, $path, &$warnings, &$errors ) {
 	$content = sally_home_value( $block, 'content', '' );
 	$children = array();
@@ -121,7 +138,9 @@ function sally_home_convert( $blocks, &$warnings, &$errors, $path = 'content', $
 		if ( ! is_array( $block ) || ! isset( $block['blockName'], $block['attrs'], $block['innerBlocks'] ) ) { sally_home_error( 'Home content is malformed.', 'sally_home_malformed', $p, $errors ); continue; }
 		if ( is_string( $name ) && 0 === strpos( $name, 'divi/' ) ) { $ok = sally_services_draft_inner_content_ok( $block, $warnings, $p ); if ( is_wp_error( $ok ) ) { sally_home_error( $ok->get_error_message(), $ok->get_error_code(), $p, $errors ); continue; } }
 		if ( in_array( $name, array( 'divi/placeholder', 'divi/section', 'divi/row', 'divi/column', 'divi/row-inner', 'divi/column-inner' ), true ) ) {
-			$children = sally_home_convert( $block['innerBlocks'], $warnings, $errors, $p, $form_map ); $group = sally_services_group( $name, array(), $children ); if ( ! is_wp_error( $group ) ) { $out[] = $group; }
+			$children = sally_home_convert( $block['innerBlocks'], $warnings, $errors, $p, $form_map );
+			if ( 'divi/column' === $name ) { $background = sally_home_column_background( $block, $p, $warnings, $errors ); if ( $background ) { array_unshift( $children, $background ); } }
+			$group = sally_services_group( $name, array(), $children ); if ( ! is_wp_error( $group ) ) { $out[] = $group; }
 		} elseif ( 'divi/fullwidth-slider' === $name || 'divi/slider' === $name ) {
 			$slides = array(); foreach ( $block['innerBlocks'] as $slide_index => $slide ) { if ( 'divi/slide' === ( $slide['blockName'] ?? '' ) ) { $converted = sally_home_slide( $slide, $p . '.innerBlocks.' . $slide_index, $warnings, $errors ); if ( $converted ) { $slides[] = $converted; } } else { sally_home_error( 'Unsupported slider child cannot be preserved.', 'sally_home_unsupported_slider_child', $p . '.innerBlocks.' . $slide_index, $errors ); } }
 			if ( $slides ) { $out[] = sally_home_slider_group( $slides, 'sally-home-slider' ); }
