@@ -1,19 +1,25 @@
 .site-header {
 	background: var(--sally-bg);
+	display: block;
 	border-bottom: 1px solid #eee6e7;
-	padding: 1rem max(1.25rem, calc((100% - 1200px) / 2));
+	padding: 3rem max(1.25rem, calc((100% - 1200px) / 2));
 }
 .site-header__inner {
 	align-items: center;
 	display: flex;
+	width: 100%;
 	gap: 2rem;
 	justify-content: space-between;
 	margin: 0 auto;
-	max-width: 1200px;
+	max-width: 1080px;
 }
 .site-branding {
 	flex: 0 1 220px;
 	line-height: 0;
+}
+.site-branding--icon {
+	flex: 0 0 74px;
+	margin-left: 100px;
 }
 .site-branding a {
 	display: inline-block;
@@ -24,6 +30,12 @@
 	max-width: 220px;
 	width: auto;
 }
+.site-branding__fallback-logo img {
+	display: block;
+	height: 74px;
+	object-fit: contain;
+	width: 74px;
+}
 .site-branding > a:not(.custom-logo-link) {
 	color: var(--sally-text);
 	font-size: 1.25rem;
@@ -32,7 +44,7 @@
 	text-decoration: none;
 }
 .site-navigation {
-	margin-left: auto;
+	margin-left: 0;
 }
 .site-menu {
 	align-items: center;
@@ -48,6 +60,7 @@
 }
 .site-menu a {
 	color: var(--sally-text);
+	font-weight: 700;
 	display: block;
 	padding: .5rem 0;
 	text-decoration: none;
@@ -93,18 +106,74 @@
 	font: inherit;
 	padding: .5rem .75rem;
 }
+.site-header__cta {
+	background: var(--sally-accent);
+	border-radius: .9rem;
+	font-size: 1.125rem;
+	color: #fff;
+	font-weight: 700;
+	padding: .8rem 1.25rem;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.site-header__cta:hover,
+.site-header__cta:focus-visible {
+	background: #ad838b;
+	color: #fff;
+}
+.site-menu-toggle__icon {
+	display: grid;
+	gap: 4px;
+	width: 22px;
+}
+.site-menu-toggle__icon span {
+	background: currentColor;
+	display: block;
+	height: 2px;
+	width: 100%;
+}
 .site-menu-toggle:focus-visible,
-.site-menu a:focus-visible {
+.site-menu a:focus-visible,
+.site-header__cta:focus-visible {
 	outline: 3px solid var(--sally-accent);
 	outline-offset: 3px;
 }
 @media (max-width: 760px) {
+	.site-header {
+		padding: 1.5rem 1.25rem;
+	}
+	.site-branding__fallback-logo img {
+		height: 32px;
+		width: 32px;
+	}
+	.site-header__cta {
+		display: none;
+	}
+	body.page-home .site-header__inner {
+		display: grid;
+		gap: 0;
+		grid-template-columns: auto 1fr;
+		grid-template-areas: "toggle branding" "navigation navigation";
+	}
+	body.page-home .site-menu-toggle {
+		grid-area: toggle;
+		justify-self: start;
+	}
+	body.page-home .site-branding {
+		grid-area: branding;
+		justify-self: center;
+		text-align: center;
+	}
+	body.page-home .site-navigation {
+		grid-area: navigation;
+	}
 	.site-header__inner {
 		flex-wrap: wrap;
 		gap: 1rem;
 	}
 	.site-branding {
 		flex: 1 1 auto;
+		margin-left: 0;
 	}
 	.js .site-menu-toggle {
 		display: inline-block;

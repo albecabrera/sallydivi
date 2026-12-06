@@ -12,7 +12,7 @@ if ( have_posts() ) :
 		?>
 		<article <?php post_class(); ?>>
 			<?php
-			$native_heading = is_page( array( 'services', 'ueber-uns', 'onlinekurs', 'wechseljahrecoaching' ) )
+			$native_heading = is_page( 'home' ) || is_page( array( 'services', 'ueber-uns', 'onlinekurs', 'wechseljahrecoaching' ) )
 				&& ( has_block( 'core/heading', get_the_content() ) || preg_match( '/<h1(?:\s|>)/i', get_the_content() ) );
 			if ( ! $native_heading ) :
 				?>

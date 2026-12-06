@@ -37,6 +37,25 @@ function sally_theme_setup() {
 }
 add_action( 'after_setup_theme', 'sally_theme_setup' );
 
+/** Preserve the previous theme's assigned primary menu in this theme's settings. */
+function sally_theme_migrate_primary_menu_location( $old_stylesheet ) {
+	$locations = (array) get_theme_mod( 'nav_menu_locations', array() );
+	$current_id = absint( $locations['primary'] ?? 0 );
+	if ( $current_id && wp_get_nav_menu_object( $current_id ) ) { return false; }
+	$old_stylesheet = sanitize_key( $old_stylesheet );
+	if ( '' === $old_stylesheet ) { return false; }
+	$old_mods = (array) get_option( 'theme_mods_' . $old_stylesheet, array() );
+	$menu_id = absint( $old_mods['nav_menu_locations']['primary-menu'] ?? 0 );
+	if ( ! $menu_id || ! wp_get_nav_menu_object( $menu_id ) ) { return false; }
+	$locations['primary'] = $menu_id;
+	set_theme_mod( 'nav_menu_locations', $locations );
+	return true;
+}
+function sally_theme_after_switch_theme( $old_name, $old_theme ) {
+	if ( $old_theme instanceof WP_Theme ) { sally_theme_migrate_primary_menu_location( $old_theme->get_stylesheet() ); }
+}
+add_action( 'after_switch_theme', 'sally_theme_after_switch_theme', 10, 2 );
+
 require_once get_template_directory() . '/inc/customizer.php';
 
 function sally_theme_assets() {

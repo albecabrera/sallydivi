@@ -16,15 +16,26 @@
 <a class="skip-link" href="#main-content"><?php esc_html_e( 'Skip to content', 'sally-theme' ); ?></a>
 <header class="site-header">
 	<div class="site-header__inner">
-		<div class="site-branding">
-			<?php if ( has_custom_logo() ) : ?>
-				<?php the_custom_logo(); ?>
+		<?php
+		$site_icon        = get_site_icon_url();
+		$has_custom_logo = has_custom_logo();
+		?>
+		<div class="site-branding<?php echo ( ! $has_custom_logo && $site_icon ) ? ' site-branding--icon' : ''; ?>">
+			<?php
+			if ( $has_custom_logo ) :
+				the_custom_logo();
+			elseif ( $site_icon ) :
+				?>
+				<a class="site-branding__fallback-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
+					<img src="<?php echo esc_url( $site_icon ); ?>" alt="" width="72" height="72" decoding="async">
+				</a>
 			<?php else : ?>
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a>
 			<?php endif; ?>
 		</div>
 		<button class="site-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false">
-			<?php esc_html_e( 'Menu', 'sally-theme' ); ?>
+			<span class="screen-reader-text"><?php esc_html_e( 'Menu', 'sally-theme' ); ?></span>
+			<span class="site-menu-toggle__icon" aria-hidden="true"><span></span><span></span><span></span></span>
 		</button>
 		<nav id="site-navigation" class="site-navigation" aria-label="<?php esc_attr_e( 'Primary menu', 'sally-theme' ); ?>">
 			<?php
@@ -38,6 +49,11 @@
 			);
 			?>
 		</nav>
+		<?php
+		$contact_page = get_page_by_path( 'contact-us' );
+		$contact_url  = $contact_page ? get_permalink( $contact_page ) : home_url( '/contact-us/' );
+		?>
+		<a class="site-header__cta" href="<?php echo esc_url( $contact_url ); ?>"><?php esc_html_e( 'Kontaktiere mich', 'sally-theme' ); ?></a>
 	</div>
 </header>
 <main id="main-content" class="site-main">

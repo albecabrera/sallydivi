@@ -115,3 +115,106 @@ body.page-home .sally-home-slider:focus-visible {
 	outline: 3px solid currentColor;
 	outline-offset: 3px;
 }
+
+/* Match the one-slide Divi Home hero while keeping all migrated content editable. */
+body.page-home main.site-main {
+	max-width: none;
+	padding: 0;
+	width: 100%;
+}
+
+body.page-home .sally-divi-placeholder > .sally-divi-section:first-child {
+	padding-block: 0;
+}
+
+body.page-home .sally-home-slider {
+	background: var(--sally-home-accent);
+	padding: 0;
+}
+
+body.page-home .sally-home-slide {
+	align-content: center;
+	background: var(--sally-home-accent);
+	box-sizing: border-box;
+	color: #fff;
+	display: grid;
+	column-gap: clamp(64px, 8.5vw, 100px);
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	row-gap: 0;
+	margin: 0;
+	max-width: none;
+	min-height: 540px;
+	padding: clamp(56px, 8vw, 96px) max(var(--sally-home-gutter), calc((100vw - var(--sally-home-content-width)) / 2));
+	position: relative;
+	width: 100%;
+}
+
+body.page-home .sally-home-slide > .wp-block-image {
+	aspect-ratio: 1;
+	left: calc(50% - 250px);
+	margin: 0;
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	width: min(290px, 27vw);
+}
+
+body.page-home .sally-home-slide > .wp-block-image img {
+	aspect-ratio: 1;
+	border: 3px solid rgba(255, 255, 255, .9);
+	border-radius: 50%;
+	box-sizing: border-box;
+	height: 100%;
+	object-fit: cover;
+	width: 100%;
+}
+
+body.page-home .sally-home-slide > :not(.wp-block-image) {
+	color: #fff;
+	grid-column: 2;
+	margin: 0 0 .7rem;
+}
+
+body.page-home .sally-home-slide > h1 {
+	font-size: clamp(1.75rem, 2.5vw, 2.2rem);
+	line-height: 1.15;
+}
+
+body.page-home .sally-home-slide > p {
+	font-size: clamp(1rem, 1.3vw, 1.125rem);
+	line-height: 1.45;
+}
+
+@media (max-width: 767px) {
+	body.page-home .sally-home-slide {
+		align-content: start;
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+		min-height: 0;
+		padding: 8px 24px 40px;
+	}
+
+	body.page-home .sally-home-slide > .wp-block-image {
+		left: auto;
+		margin: 0 auto 32px;
+		order: -1;
+		position: relative;
+		top: auto;
+		transform: none;
+		width: min(84vw, 320px);
+	}
+
+	body.page-home .sally-home-slide > :not(.wp-block-image) {
+		margin: 0 0 .85rem;
+		text-align: left !important;
+	}
+
+	body.page-home .sally-home-slide > h1 {
+		font-size: clamp(2rem, 8vw, 2.7rem);
+	}
+
+	body.page-home .sally-home-slide > p {
+		text-align: left;
+	}
+}
