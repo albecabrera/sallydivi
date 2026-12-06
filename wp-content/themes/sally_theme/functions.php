@@ -156,3 +156,111 @@ function sally_theme_editor_assets() {
 	wp_add_inline_style( 'sally-theme-editor-accent', '.editor-styles-wrapper { --sally-accent: ' . esc_attr( sally_theme_get_accent_color() ) . '; }' );
 }
 add_action( 'enqueue_block_editor_assets', 'sally_theme_editor_assets' );
+
+/**
+ * Localize retained source-site media URLs and restore attachment metadata at render time.
+ *
+ * @param string $content Rendered post content.
+ * @return string
+ */
+function sally_theme_prepare_content_images( $content ) {
+	if ( ! is_singular() || ! class_exists( 'WP_HTML_Tag_Processor' ) || ! is_string( $content ) ) {
+		return $content;
+	}
+
+	$processor = new WP_HTML_Tag_Processor( $content );
+
+	while ( $processor->next_tag( 'IMG' ) ) {
+		$src = $processor->get_attribute( 'src' );
+		if ( ! is_string( $src ) || '' === $src ) {
+			continue;
+		}
+
+		$classes                  = preg_split( '/\\s+/', trim( (string) $processor->get_attribute( 'class' ) ) );
+		$class_attachment_id      = 0;
+		$attachment_id            = 0;
+		$source_attachment_id     = 0;
+		$source_url_was_rewritten = false;
+
+		foreach ( $classes as $class ) {
+			if ( preg_match( '/^wp-image-(\\d+)$/', $class, $matches ) ) {
+				$class_attachment_id = absint( $matches[1] );
+				break;
+			}
+		}
+
+		$parts         = wp_parse_url( $src );
+		$source_prefix = '/sallydivi/wp-content/uploads/';
+		$path          = is_array( $parts ) ? ( $parts['path'] ?? '' ) : '';
+		$host          = is_array( $parts ) ? ( $parts['host'] ?? '' ) : '';
+
+		if ( in_array( $host, array( 'localhost', '127.0.0.1' ), true ) && 0 === strpos( $path, $source_prefix ) ) {
+			$relative_path = substr( $path, strlen( $source_prefix ) );
+			if ( '' !== $relative_path && 0 === validate_file( $relative_path ) ) {
+				$local_url = content_url( 'uploads/' . $relative_path );
+				$upload    = wp_upload_dir();
+			$local_file = trailingslashit( $upload['basedir'] ) . $relative_path;
+				$source_attachment_id = attachment_url_to_postid( $local_url );
+
+				if ( is_file( $local_file ) ) {
+					$source_url_was_rewritten = true;
+					$processor->set_attribute( 'src', $local_url );
+					if ( $source_attachment_id ) {
+						$attachment_id = $source_attachment_id;
+					}
+				}
+			}
+		}
+
+		if ( ! $attachment_id ) {
+			$attachment_id = $class_attachment_id;
+		}
+		if ( ! $attachment_id ) {
+			$attachment_id = attachment_url_to_postid( (string) $processor->get_attribute( 'src' ) );
+		}
+		if ( ! $attachment_id ) {
+			continue;
+		}
+
+		if ( ! $class_attachment_id ) {
+			$classes[] = 'wp-image-' . $attachment_id;
+			$processor->set_attribute( 'class', trim( implode( ' ', array_filter( $classes ) ) ) );
+		}
+
+		$alt = $processor->get_attribute( 'alt' );
+		if ( ( null === $alt || '' === $alt ) && 'presentation' !== $processor->get_attribute( 'role' ) && 'true' !== $processor->get_attribute( 'aria-hidden' ) ) {
+			$attachment_alt = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
+			if ( is_string( $attachment_alt ) && '' !== $attachment_alt ) {
+				$processor->set_attribute( 'alt', $attachment_alt );
+			}
+		}
+
+		$metadata = wp_get_attachment_metadata( $attachment_id );
+		if ( $source_url_was_rewritten && $class_attachment_id && $class_attachment_id !== $attachment_id && is_array( $metadata ) && ! empty( $metadata['width'] ) && ! empty( $metadata['height'] ) && null === $processor->get_attribute( 'srcset' ) ) {
+			$srcset = wp_get_attachment_image_srcset( $attachment_id, array( absint( $metadata['width'] ), absint( $metadata['height'] ) ), $metadata );
+			if ( is_string( $srcset ) && '' !== $srcset ) {
+				$processor->set_attribute( 'srcset', $srcset );
+			}
+		}
+
+		if ( is_array( $metadata ) ) {
+			if ( ! empty( $metadata['width'] ) && absint( $processor->get_attribute( 'width' ) ) !== absint( $metadata['width'] ) ) {
+				$processor->set_attribute( 'width', (string) absint( $metadata['width'] ) );
+			}
+			if ( ! empty( $metadata['height'] ) && absint( $processor->get_attribute( 'height' ) ) !== absint( $metadata['height'] ) ) {
+				$processor->set_attribute( 'height', (string) absint( $metadata['height'] ) );
+			}
+		}
+
+		if ( null === $processor->get_attribute( 'sizes' ) ) {
+			if ( is_page( 'ueber-uns' ) && ! empty( $metadata['width'] ) && $metadata['width'] >= 768 ) {
+				$processor->set_attribute( 'sizes', '(max-width: 767px) calc(100vw - 40px), 27vw' );
+			} elseif ( is_page( array( 'onlinekurs', 'wechseljahrecoaching' ) ) ) {
+				$processor->set_attribute( 'sizes', '(max-width: 767px) calc(100vw - 80px), (max-width: 900px) 40vw, 500px' );
+			}
+		}
+	}
+
+	return $processor->get_updated_html();
+}
+add_filter( 'the_content', 'sally_theme_prepare_content_images', 11 );

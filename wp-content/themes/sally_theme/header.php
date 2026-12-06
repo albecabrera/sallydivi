@@ -27,7 +27,19 @@
 			elseif ( $site_icon ) :
 				?>
 				<a class="site-branding__fallback-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
-					<img src="<?php echo esc_url( $site_icon ); ?>" alt="" width="72" height="72" decoding="async">
+					<?php
+					echo wp_get_attachment_image(
+						absint( get_option( 'site_icon' ) ),
+						array( 72, 72 ),
+						false,
+						array(
+							'alt'      => '',
+							'decoding' => 'async',
+							'loading'  => 'eager',
+							'class'    => 'site-branding__site-icon',
+						)
+					);
+					?>
 				</a>
 			<?php else : ?>
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a>
