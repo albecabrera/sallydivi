@@ -22,8 +22,8 @@ A standalone, configurable WordPress theme for maintainable terminal-driven deve
 - T6 — Add homepage thumbnail for WordPress Themes identification — S8 — implementation — commit 36d3ed6f
 - T8 — Align the Home first fold with the existing Divi reference — S5 — implementation — commit 2538bc8e
 - T9 — Prevent the coaching-page title from overflowing on mobile — S5 — implementation — commit 5be9392a
-- T10 — Match the About page first-fold surface to the Divi reference — S5 — implementation — commit pending
-- T11 — Match Services heading typography to the Divi reference — S5 — implementation — commit pending
+- T10 — Match the About page first-fold surface to the Divi reference — S5 — implementation — commit 67128174
+- T11 — Match Services heading typography to the Divi reference — S5 — implementation — commit 67128174
 - T3 — Verify isolated migration, editorial workflows, functionality and responsive appearance — S1-S8 — verification — in progress
 
 ## Log
@@ -81,3 +81,4 @@ A standalone, configurable WordPress theme for maintainable terminal-driven deve
 - L51: Read-only first-fold comparison after the shared header work: About preview begins with a white text section while the original mobile reference begins with the rose hero; Services preview uses a serif main heading where the source reference uses sans-serif. These are page-specific visual-parity gaps beyond completed T8/T9. No code change made; additional About/Services styling waits on user direction.
 - L52: User selected verbatim: "Ja, About und Services angleichen". Authorized page-specific About/Services visual adjustments in the isolated Preview with desktop/mobile verification; do not activate or write to the source site.
 - L53: T10 gives the About page's first section the full-width rose surface and white copy shown by the original mobile reference; T11 supplies a sans-serif fallback for Services headings whose inline Roboto-only font otherwise rendered as serif. About and Services browser captures at 1200px and 390px, plus all nine route statuses/overflow checks at both widths, pass. Both stylesheets are page-specific; Risk: none. Source remains untouched.
+- L54: T10/T11 review slice committed as 67128174 (3 files; 27 insertions, 1 deletion). At that implementation commit, the feature branch reported 6,841 authored changed lines across 48 commits. This slice is page-scoped; any later publication remains the user's decision.
