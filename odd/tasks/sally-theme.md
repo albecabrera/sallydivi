@@ -48,8 +48,8 @@ A standalone, configurable WordPress theme for maintainable terminal-driven deve
 - T25 — Inspect Divi source and isolated Preview for the four requested pages — S14-S15 — read-only source/Preview comparison — complete; no commit
 - T26 — Rebuild Wechseljahrecoaching in the isolated theme — S14 — `/wechseljahrecoaching` (source page 987550700) — complete; commit b4011451
 - T27 — Rebuild Hormonclub in the isolated theme — S14 — `/onlinekurs` (source page 987550703) — complete; commit 6a114cee
-- T28 — Rebuild the Blog archive in the isolated theme — S15 — `/blog` (`page_for_posts`) — in progress
-- T29 — Rebuild Contact in the isolated theme while preserving form behavior — S15 — `/contact-us` (source page 987550609) — pending
+- T28 — Rebuild the Blog archive in the isolated theme — S15 — `/blog` (`page_for_posts`) — complete; commit 2969b4c2
+- T29 — Rebuild Contact in the isolated theme while preserving form behavior — S15 — `/contact-us` (source page 987550609) — in progress
 - T30 — Verify all four page renders, responsive behavior and source isolation — S14-S15 — 390px/1200px — pending
 
 ## Log
@@ -154,3 +154,4 @@ A standalone, configurable WordPress theme for maintainable terminal-driven deve
 - L98: Rebuilt Hormonclub presentation using page-scoped CSS without changing its content or link destinations. `hormonclub-reference-visual.js` passed at 1200px and 390px, including section/card geometry, typography, copy, destinations and CTA hover states. `preview-offer-render.sh` passed in preview-only mode and confirmed the source page hashes/configuration remain unchanged; full interaction parity remains unverified.
 - L99: T27 slice boundary: commit `6a114cee` (`fix(theme): match Hormonclub page to Divi reference`, 440 insertions/1 deletion across Hormonclub CSS, visual verification and task tracking). This slice contains Hormonclub only; Blog, Contact and cross-page verification remain separate. The branch now contains 8896 authored changed lines across 76 commits since `origin/main`; no publication or delivery choice was made.
 Risk: none (CSS additions are scoped to `page-onlinekurs`; no shared helper, parser or unrequested page behavior changed).
+- L100: T28 Blog archive rebuilt in the isolated theme with a dedicated `home.php`, Blog-only stylesheet, and the existing WordPress sidebar widget area. The `/blog` route remains the configured `page_for_posts` index; no posts, page content, or archive settings were changed. `blog-reference-visual.js` passes source/Preview comparison at 1200px and 390px for empty-state copy, search field/button geometry and local GET behavior, sidebar headings/content/styles, and responsive layout; no form was submitted. Clone-only sync passed target/source isolation, and the unproven-target RED/GREEN fixture confirmed source hashes and clone data stayed unchanged. PHP/JS/Shell lint, offer style smoke, and `git diff --check` pass. Commit `2969b4c2` (`feat(theme): rebuild Blog archive`, 480 changed lines); slice boundary recorded. Risk: none (new archive template and Blog-only CSS; sidebar registration is used only by the requested Blog archive).
