@@ -34,6 +34,17 @@ function sally_theme_setup() {
 			'after_title'   => '</h2>',
 		)
 	);
+	register_sidebar(
+		array(
+			'name'          => __( 'Blog sidebar', 'sally-theme' ),
+			'id'            => 'sidebar-1',
+			'description'   => __( 'Search and recent-content widgets shown next to the Blog archive.', 'sally-theme' ),
+			'before_widget' => '<section id="%1$s" class="widget %2$s">',
+			'after_widget'  => '</section>',
+			'before_title'  => '<h2 class="widget-title">',
+			'after_title'   => '</h2>',
+		)
+	);
 }
 add_action( 'after_setup_theme', 'sally_theme_setup' );
 
@@ -122,6 +133,16 @@ function sally_theme_contact_assets() {
 	wp_enqueue_style( 'sally-theme-contact', get_template_directory_uri() . '/assets/contact.css', array( 'sally-theme' ), (string) filemtime( $path ) );
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_contact_assets' );
+
+function sally_theme_blog_assets() {
+	if ( ! is_home() ) {
+		return;
+	}
+
+	$path = get_template_directory() . '/assets/blog.css';
+	wp_enqueue_style( 'sally-theme-blog', get_template_directory_uri() . '/assets/blog.css', array( 'sally-theme' ), (string) filemtime( $path ) );
+}
+add_action( 'wp_enqueue_scripts', 'sally_theme_blog_assets' );
 
 function sally_theme_target_page_body_classes( $classes ) {
 	foreach ( array( 'home', 'onlinekurs', 'wechseljahrecoaching', 'ueber-uns', 'contact-us' ) as $slug ) {
