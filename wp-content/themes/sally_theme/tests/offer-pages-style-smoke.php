@@ -21,7 +21,7 @@ foreach ( $required_css as $needle ) {
         $fail( 'Offer-page CSS is missing: ' . $needle );
     }
 }
-if ( false !== strpos( $css, 'et_pb_' ) || false !== strpos( $css, 'content:' ) ) {
+if ( false !== strpos( $css, 'et_pb_' ) || 1 === preg_match( '/(?:^|[;{])\s*content\s*:/m', $css ) ) {
     $fail( 'Offer-page CSS must use native classes without hardcoded content or Divi selectors.' );
 }
 if ( false === strpos( $functions, "is_page( array( 'onlinekurs', 'wechseljahrecoaching' ) )" ) ) {

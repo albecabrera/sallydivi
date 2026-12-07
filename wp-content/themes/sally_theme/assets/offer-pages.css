@@ -124,3 +124,173 @@ body.page-wechseljahrecoaching .sally-divi-placeholder h3,
 body.page-wechseljahrecoaching .sally-divi-placeholder h4 {
 	font-family: Roboto, Helvetica, Arial, sans-serif !important;
 }
+
+/* Match the source coaching page's asymmetric portrait and copy layout. */
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child {
+	padding: 42px 0 90px;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row {
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: minmax(0, 0.634fr) minmax(0, 1fr);
+	align-items: stretch;
+	gap: clamp(24px, 4.4167vw, 53px);
+	width: min(960px, 80vw);
+	max-width: 960px;
+	padding: 24px 0;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column {
+	box-sizing: border-box;
+	min-width: 0;
+	margin-block-start: 0;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:first-child {
+	position: relative;
+	padding: 7px;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:first-child > .wp-block-image:first-child {
+	box-sizing: border-box;
+	width: 100%;
+	aspect-ratio: 338 / 538;
+	margin: 0;
+	overflow: hidden;
+	border-radius: 8px;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:first-child > .wp-block-image:first-child img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:first-child > .wp-block-image:nth-child(2) {
+	position: absolute;
+	right: clamp(10px, 1.5833vw, 19px);
+	bottom: -14px;
+	z-index: 1;
+	box-sizing: border-box;
+	width: clamp(64px, 8.5833vw, 103px);
+	aspect-ratio: 1;
+	margin: 0;
+	background: #fff;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:first-child > .wp-block-image:nth-child(2) img {
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	border: 5px solid #fff;
+	object-fit: cover;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) > * + * {
+	margin-block-start: 0;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) > p:first-child {
+	margin: 0 0 10px !important;
+	line-height: 23.8px !important;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) > h1 {
+	margin: 0 0 15px !important;
+	padding-bottom: 10px !important;
+	font-size: 42px !important;
+	font-family: Roboto !important;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) > p:not(:first-child) {
+	margin: 0 0 20px;
+	font-family: "Open Sans", Arial, sans-serif;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.7;
+	color: #666;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) > h2 {
+	margin: 0 0 10px !important;
+	padding-bottom: 10px !important;
+	font-size: 28px;
+	font-family: Roboto !important;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) > p:nth-of-type(3) {
+	margin-bottom: 25px;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) > .wp-block-button {
+	width: fit-content;
+	margin: 0;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) > .wp-block-button .wp-block-button__link {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 185px;
+	min-height: 46px;
+	padding: 6px 20px;
+	border-radius: 3px;
+	background: #c4a2a8;
+	box-shadow: 0 12px 18px -6px rgba(0, 0, 0, 0.3);
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 1.7;
+}
+
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) > .wp-block-button .wp-block-button__link:hover,
+body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) > .wp-block-button .wp-block-button__link:focus-visible {
+	background: #fff;
+	color: #171717;
+	transform: translateY(-1px);
+}
+
+@media (max-width: 767px) {
+	body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child {
+		padding: 42px 0 48px;
+	}
+
+	body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row {
+		display: flex;
+		flex-direction: column;
+		gap: 30px;
+		width: min(960px, 80vw);
+		padding: 0 0 30px;
+	}
+
+	body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:first-child {
+		flex: 0 0 auto;
+		width: 100%;
+		height: auto;
+		margin: 30px 0 0;
+		padding: 7px 7px 47px;
+	}
+
+	body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:first-child > .wp-block-image:first-child {
+		aspect-ratio: 149 / 219;
+	}
+
+	body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:first-child > .wp-block-image:nth-child(2) {
+		right: clamp(28px, 9.75vw, 38px);
+		bottom: 14px;
+		width: clamp(64px, 20.25vw, 79px);
+		padding: 0;
+	}
+
+	body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:first-child > .wp-block-image:nth-child(2) img {
+		border-width: 4px;
+	}
+
+	body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column:nth-child(2) {
+		margin-block-start: 0;
+	}
+}

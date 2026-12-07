@@ -52,6 +52,23 @@ function sally_preview_offer_media_manifest( $blocks, &$media, &$unsupported, $p
 			if ( ! is_string( $url ) || '' === $url || esc_url_raw( $url ) !== $url ) {
 				$unsupported[] = array( 'path' => $block_path, 'reason' => 'image URL is missing or unsafe' );
 			} else {
+				if ( '' === $alt ) {
+					$parts = wp_parse_url( $url );
+					$lookup_url = $url;
+					if ( is_array( $parts ) && 'localhost' === ( $parts['host'] ?? '' ) && 0 === strpos( $parts['path'] ?? '', '/sallydivi/wp-content/uploads/' ) ) {
+						$relative = substr( $parts['path'], strlen( '/sallydivi/wp-content/uploads/' ) );
+						$lookup_url = content_url( 'uploads/' . $relative );
+					}
+					$attachment_id = attachment_url_to_postid( $lookup_url );
+					if ( ! $attachment_id ) {
+						$full_size_url = preg_replace( '/-\d+x\d+(?=\.[^\/?#]+(?:[?#]|$))/', '', $lookup_url );
+						if ( $full_size_url !== $lookup_url ) { $attachment_id = attachment_url_to_postid( $full_size_url ); }
+					}
+					if ( $attachment_id ) {
+						$attachment_alt = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
+						if ( is_string( $attachment_alt ) ) { $alt = $attachment_alt; }
+					}
+				}
 				$media[] = array( 'path' => $block_path, 'url' => $url, 'alt' => $alt );
 			}
 		}
