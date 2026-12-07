@@ -34,7 +34,7 @@ foreach ( array(
         $fail( 'About integration is missing: ' . $needle );
     }
 }
-if ( false === strpos( $functions, "array( 'home', 'onlinekurs', 'wechseljahrecoaching', 'ueber-uns' )" ) ) {
+if ( false === strpos( $functions, "array( 'home', 'onlinekurs', 'wechseljahrecoaching', 'ueber-uns', 'contact-us' )" ) ) {
     $fail( 'About body class is not registered with the existing target-page classes.' );
 }
 if ( function_exists( 'is_page' ) && class_exists( 'WP_Query' ) ) {
