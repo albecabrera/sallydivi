@@ -294,3 +294,195 @@ body.page-wechseljahrecoaching .sally-divi-placeholder > .sally-divi-section:fir
 		margin-block-start: 0;
 	}
 }
+
+/* Match the centered Hormonclub reference without changing shared offer rules. */
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section {
+	width: 100vw;
+	margin-left: calc(50% - 50vw);
+	margin-block: 0;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:first-child {
+	padding: 90px 0 50px;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) {
+	padding: 40px 0 39px;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:last-child {
+	padding: 50px 0 90px;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section > .sally-divi-row {
+	width: min(960px, 80vw);
+	max-width: 960px;
+	padding: 24px 0;
+	text-align: center;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section > .sally-divi-row + .sally-divi-row {
+	margin-block-start: 0;
+}
+
+body.page-onlinekurs .sally-divi-placeholder h1,
+body.page-onlinekurs .sally-divi-placeholder h2,
+body.page-onlinekurs .sally-divi-placeholder h3,
+body.page-onlinekurs .sally-divi-placeholder h4 {
+	font-family: Roboto !important;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column > p:first-child,
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:first-child > .sally-divi-column > p:first-child {
+	margin: 0 !important;
+	line-height: 23.8px !important;
+	text-align: center;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column > h1 {
+	margin: 10px 0 0 !important;
+	padding-bottom: 10px !important;
+	text-align: center;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column > p:not(:first-child),
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:nth-child(2) > .sally-divi-column > p {
+	font-family: "Open Sans", Arial, sans-serif;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 23.8px;
+	color: #666;
+	text-align: center;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column > p:not(:first-child) {
+	margin: 20px 0 0 !important;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column > .wp-block-button,
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:last-child > .sally-divi-row > .sally-divi-column > .wp-block-button {
+	width: fit-content;
+	margin: 24px auto 0 !important;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row > .sally-divi-column > .wp-block-button {
+	margin-top: 25px !important;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section > .sally-divi-row > .sally-divi-column > .wp-block-button .wp-block-button__link {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 46px;
+	padding: 6px 20px;
+	border-radius: 3px;
+	background: #c4a2a8;
+	box-shadow: 0 12px 18px -6px rgba(0, 0, 0, 0.3);
+	font-family: Roboto, Helvetica, Arial, Lucida, sans-serif;
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 1.7;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section > .sally-divi-row > .sally-divi-column > .wp-block-button .wp-block-button__link:hover,
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section > .sally-divi-row > .sally-divi-column > .wp-block-button .wp-block-button__link:focus-visible {
+	background: #b48e95;
+	color: #000;
+	transform: none;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:first-child > .sally-divi-column {
+	padding-bottom: 10px;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:first-child > .sally-divi-column > h2 {
+	margin: 10px 0 0 !important;
+	padding-bottom: 10px !important;
+	text-align: center;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:nth-child(2) {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(30px, 4.4167vw, 53px);
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:nth-child(2) > .sally-divi-column {
+	box-sizing: border-box;
+	margin-block-start: 0;
+	min-height: 280px;
+	padding: 40px 30px;
+	border-radius: 12px;
+	background: #fff;
+	font-family: "Open Sans", Arial, sans-serif;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 23.8px;
+	color: #666;
+	text-align: center;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:nth-child(2) > .sally-divi-column > h3 {
+	margin: 0 !important;
+	padding-bottom: 10px !important;
+	text-align: center;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:nth-child(2) > .sally-divi-column > p {
+	margin: 12px 0 0 !important;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:last-child > .sally-divi-row > .sally-divi-column > h2 {
+	margin: 0 !important;
+	padding-bottom: 10px !important;
+	text-align: center;
+}
+
+body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:last-child > .sally-divi-row > .sally-divi-column > p {
+	margin: 12px 0 0 !important;
+	font-family: Roboto;
+	font-size: 18px;
+	font-weight: 500;
+	line-height: 23.8px;
+	color: #666;
+	text-align: center;
+}
+
+@media (max-width: 767px) {
+	body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:first-child > .sally-divi-row,
+	body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:last-child > .sally-divi-row {
+		padding: 30px 0;
+	}
+
+	body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) {
+		padding: 40px 0;
+	}
+
+	body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row {
+		padding: 30px 0;
+	}
+
+	body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:nth-child(2) {
+		display: flex;
+		flex-direction: column;
+		gap: 30px;
+	}
+
+	body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:nth-child(2) > .sally-divi-column {
+		flex: 0 0 auto;
+		min-height: 0;
+	}
+
+	body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:nth-child(2) > .sally-divi-column:first-child {
+		min-height: 272px;
+	}
+
+	body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:nth-child(2) > .sally-divi-column:nth-child(2) {
+		min-height: 248px;
+	}
+
+	body.page-onlinekurs .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-row:nth-child(2) > .sally-divi-column:last-child {
+		min-height: 256px;
+	}
+}
