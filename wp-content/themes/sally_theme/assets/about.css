@@ -191,7 +191,7 @@ body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) >
 
 body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child > .sally-divi-column-inner {
 	position: absolute;
-	top: 25px;
+	top: 1px;
 	left: -25px;
 	z-index: 1;
 	box-sizing: border-box;
@@ -205,12 +205,26 @@ body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) >
 	color: #fff;
 }
 
-body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child > .sally-divi-column-inner p {
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child > .sally-divi-column-inner p:first-of-type {
 	margin: 0;
 	color: #fff;
 	font-size: 55px;
 	font-weight: 700;
 	line-height: 1.2;
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child > .sally-divi-column-inner p:nth-of-type(2) {
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-align: center;
+	white-space: normal;
+	overflow-wrap: anywhere;
 }
 
 body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child > .sally-divi-column-inner h3 {
@@ -259,7 +273,7 @@ body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) h
 
 body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) {
 	margin-top: 193px;
-	padding: 57px 0 48px;
+	padding: 57px 0 202px;
 	background: #fff;
 }
 
@@ -273,7 +287,141 @@ body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:last-child {
 	background: #fff;
 }
 
+/* Rebuild the three offer blurbs as balanced cards and replace lost Divi icon glyphs visually. */
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) .sally-divi-column-inner:has(> p:first-child + h3) > p:first-child {
+	box-sizing: border-box;
+	display: grid;
+	width: 20px;
+	height: 20px;
+	place-items: center;
+	margin: 0;
+	border-radius: 50%;
+	background: #f7f4f4;
+	color: transparent;
+	font-size: 0;
+	line-height: 1;
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) .sally-divi-column-inner:has(> p:first-child + h3) > p:first-child::before {
+	content: "✓";
+	color: var(--sally-about-accent);
+	font-size: 13px;
+	font-weight: 700;
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 278px));
+	column-gap: 93px;
+	width: min(1020px, calc(100% - 40px));
+	max-width: 1020px;
+	margin: 147px auto 0;
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column {
+	margin-top: 0;
+	box-sizing: border-box;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	padding-bottom: 24px;
+	background: #f7f4f4;
+	border-bottom: 4px solid var(--sally-about-accent);
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column > .wp-block-image {
+	width: 100%;
+	margin: 0 0 14px;
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column img {
+	width: 100%;
+	height: 233px;
+	object-fit: cover;
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column h3 {
+	margin: 0 14px 10px;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.3;
+	text-align: center;
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column p {
+	margin: 0 14px 10px;
+	font-size: 15px;
+	line-height: 1.5;
+	text-align: center;
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column > p:last-child {
+	box-sizing: border-box;
+	flex: 0 0 40px;
+	display: grid;
+	width: 40px;
+	height: 40px;
+	place-items: center;
+	margin: 16px 0 0;
+	padding: 0;
+	border-radius: 50%;
+	background: var(--sally-about-accent);
+	color: transparent;
+	font-size: 0;
+	line-height: 1;
+}
+
+body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column > p:last-child::before {
+	content: "›";
+	color: #fff;
+	font-size: 27px;
+	font-weight: 400;
+	line-height: 1;
+}
+
 @media (max-width: 767px) {
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) {
+		width: 100%;
+		max-width: none;
+		margin: 0;
+	}
+
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) h2,
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) h2 {
+		line-height: 1.45;
+	}
+
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) {
+		padding-bottom: 207px;
+	}
+
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:first-child {
+		width: min(312px, calc(100% - 40px));
+		max-width: 312px;
+	}
+
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 138px;
+		width: min(291px, calc(100% - 40px));
+		max-width: 291px;
+		margin-top: 156px;
+	}
+
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column + .sally-divi-column {
+		margin-top: 0;
+	}
+
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column:nth-child(3) {
+		margin-top: 53px;
+	}
+
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column img {
+		height: 244px;
+	}
+
 	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:first-child {
 		margin-top: 42px;
 		padding: 50px 0;
@@ -287,28 +435,28 @@ body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:last-child {
 
 	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) {
 		grid-template-columns: minmax(0, 1fr);
-		gap: 40px;
-		padding: 80px 20px 142px;
+		gap: 45px;
+		padding: 80px 20px 227px;
 	}
 
 	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child > .sally-divi-column-inner {
 		position: static;
-		width: auto;
-		margin-top: 132px;
-		align-items: flex-start;
-		padding: 0;
-		border-radius: 0;
-		background: transparent;
-		color: #171717;
+		width: 128px;
+		margin-top: 30px;
+		align-items: center;
+		padding: 16px 10px 20px;
+		border-radius: 16px;
+		background: var(--sally-about-accent);
+		color: #fff;
 	}
 
-	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child > .sally-divi-column-inner p {
-		display: none;
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child > .sally-divi-column-inner p:first-of-type {
+		display: block;
+		font-size: 42px;
 	}
 
-	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child > .sally-divi-column-inner h3 {
-		color: #171717;
-		text-align: left;
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child > .sally-divi-column-inner p:nth-of-type(2) {
+		display: block;
 	}
 
 	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:nth-child(2) > .sally-divi-row-inner:nth-child(3) {
@@ -329,5 +477,11 @@ body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:last-child {
 	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) h2,
 	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(3) h2 {
 		font-size: 34px;
+	}
+}
+
+@media (min-width: 768px) {
+	body.page-ueber-uns .sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:nth-child(2) {
+		transform: translateY(-19px);
 	}
 }

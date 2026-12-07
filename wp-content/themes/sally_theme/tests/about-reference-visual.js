@@ -44,6 +44,19 @@ const fail = (message) => { throw new Error(message); };
           const storyImage = isPreview
             ? document.querySelector('.sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child img')
             : document.querySelector('.social_about_img img');
+          const experienceColumn = isPreview ? document.querySelector('.sally-divi-placeholder > .sally-divi-section:nth-child(2) > .sally-divi-column:first-child') : null;
+          const experienceCounter = isPreview ? experienceColumn?.querySelector('.sally-divi-column-inner') : document.querySelector('.et_pb_section_1 .et_pb_number_counter');
+          const counterValue = isPreview ? experienceCounter?.querySelector('p') : experienceCounter?.querySelector('.percent-value');
+          const counterLabel = isPreview ? experienceCounter?.querySelector('p:nth-of-type(2)') : experienceCounter?.querySelector('h3.title');
+          const offerSection = isPreview
+            ? document.querySelector('.sally-divi-placeholder > .sally-divi-section:nth-child(3)')
+            : document.querySelector('.et_pb_section_2');
+          const offerCards = isPreview
+            ? [...document.querySelectorAll('.sally-divi-placeholder > .sally-divi-section:nth-child(3) > .sally-divi-row:nth-child(2) > .sally-divi-column')]
+            : [...document.querySelectorAll('.et_pb_section_2 .et_pb_blurb')];
+          const rawIconArtifacts = isPreview
+            ? [...document.querySelectorAll('.sally-divi-placeholder *')].filter((element) => ['N', '5'].includes(element.textContent.trim()) && element.children.length === 0 && element.getBoundingClientRect().width > 0).map((element) => ({ text: element.textContent.trim(), fontSize: parseFloat(getComputedStyle(element).fontSize), replacement: getComputedStyle(element, '::before').content }))
+            : [];
           return {
             documentWidth: document.documentElement.scrollWidth,
             hero: rect(hero),
@@ -52,6 +65,14 @@ const fail = (message) => { throw new Error(message); };
             storyTitle: { ...rect(storyHeading), fontSize: parseFloat(getComputedStyle(storyHeading).fontSize) },
             servicesTitle: { ...rect(servicesHeading), fontSize: parseFloat(getComputedStyle(servicesHeading).fontSize) },
             storyImage: rect(storyImage),
+            experienceCounter: {
+              box: rect(experienceCounter),
+              value: { box: rect(counterValue), display: counterValue ? getComputedStyle(counterValue).display : 'missing', text: counterValue?.textContent.trim() ?? '' },
+              label: { box: rect(counterLabel), display: counterLabel ? getComputedStyle(counterLabel).display : 'missing', text: counterLabel?.textContent.trim() ?? '' },
+            },
+            offerSection: rect(offerSection),
+            offerCards: offerCards.map((card) => ({ ...rect(card), background: getComputedStyle(card).backgroundColor, borderBottom: getComputedStyle(card).borderBottomWidth })),
+            rawIconArtifacts,
             images: isPreview ? [...document.querySelectorAll('.sally-divi-placeholder img')].map((image) => ({ loaded: image.complete && image.naturalWidth > 0, sameOrigin: new URL(image.currentSrc || image.src, location.href).origin === location.origin })) : [],
           };
         }, name === 'preview');
@@ -69,6 +90,18 @@ const fail = (message) => { throw new Error(message); };
       if (Math.abs(preview.storyTitle.fontSize - source.storyTitle.fontSize) > 1) errors.push(`Story heading size differs: source=${source.storyTitle.fontSize}px preview=${preview.storyTitle.fontSize}px`);
       if (Math.abs(preview.servicesTitle.fontSize - source.servicesTitle.fontSize) > 1) errors.push(`Services heading size differs: source=${source.servicesTitle.fontSize}px preview=${preview.servicesTitle.fontSize}px`);
       if (Math.abs(preview.storyImage.width - source.storyImage.width) > 24) errors.push(`Portrait width differs: source=${source.storyImage.width}px preview=${preview.storyImage.width}px`);
+      if (!preview.experienceCounter.value.box?.width || preview.experienceCounter.value.display === 'none' || !preview.experienceCounter.value.text.includes('10')) errors.push('The About experience count is missing or hidden.');
+      if (Math.abs((preview.experienceCounter.box.y - preview.storyImage.y) - (source.experienceCounter.box.y - source.storyImage.y)) > 12) errors.push('The About experience badge overlaps the portrait at the wrong offset.');
+      if (!preview.experienceCounter.label.box?.width || preview.experienceCounter.label.display === 'none' || !preview.experienceCounter.label.text.includes('Jahre Erfahrung') || preview.experienceCounter.label.box.x < preview.experienceCounter.box.x || preview.experienceCounter.label.box.x + preview.experienceCounter.label.box.width > preview.experienceCounter.box.x + preview.experienceCounter.box.width) errors.push(`The About experience label is clipped or hidden: ${JSON.stringify(preview.experienceCounter)}`);
+      if (Math.abs(preview.offerSection.height - source.offerSection.height) > (width === 1200 ? 100 : 140)) errors.push(`Offer section height differs: source=${source.offerSection.height}px preview=${preview.offerSection.height}px`);
+      if (preview.offerCards.length !== 3) errors.push(`Expected three About offer cards, found ${preview.offerCards.length}`);
+      if (preview.offerCards.some((card) => card.background === 'rgba(0, 0, 0, 0)' || card.borderBottom === '0px')) errors.push('About offer cards are missing their visible surface/bottom accent.');
+      if (Math.abs((preview.storyTitle.y - preview.storySection.y) - (source.storyTitle.y - source.storySection.y)) > 12) errors.push('Story heading is vertically misaligned within its section.');
+      if (preview.offerCards.length === source.offerCards.length) for (let index = 0; index < source.offerCards.length; index += 1) {
+        if (Math.abs((preview.offerCards[index].y - preview.offerSection.y) - (source.offerCards[index].y - source.offerSection.y)) > 12) errors.push(`Offer card ${index + 1} is vertically misaligned within its section.`);
+        if (Math.abs(preview.offerCards[index].width - source.offerCards[index].width) > 12) errors.push(`Offer card ${index + 1} width differs from source.`);
+      }
+      if (preview.rawIconArtifacts.length !== 5 || preview.rawIconArtifacts.some((icon) => icon.fontSize !== 0 || icon.replacement !== (icon.text === 'N' ? '"✓"' : '"›"'))) errors.push(`About Preview has raw icon glyphs or missing replacements: ${JSON.stringify(preview.rawIconArtifacts)}`);
       if (width === 1200 && Math.abs(preview.hero.width - source.hero.width) > 40) errors.push(`Desktop hero width differs: source=${source.hero.width}px preview=${preview.hero.width}px`);
       if (width === 390 && preview.hero.width > width + 1) errors.push(`Mobile hero exceeds viewport: ${preview.hero.width}px`);
       console.log(`${width}px source=${JSON.stringify(source)} preview=${JSON.stringify(preview)}`);
