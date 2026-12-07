@@ -131,6 +131,8 @@ function sally_theme_contact_assets() {
 	if ( ! is_page( 'contact-us' ) ) { return; }
 	$path = get_template_directory() . '/assets/contact.css';
 	wp_enqueue_style( 'sally-theme-contact', get_template_directory_uri() . '/assets/contact.css', array( 'sally-theme' ), (string) filemtime( $path ) );
+	$script_path = get_template_directory() . '/assets/contact.js';
+	wp_enqueue_script( 'sally-theme-contact-form', get_template_directory_uri() . '/assets/contact.js', array(), (string) filemtime( $script_path ), true );
 }
 add_action( 'wp_enqueue_scripts', 'sally_theme_contact_assets' );
 

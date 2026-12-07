@@ -1,10 +1,183 @@
-/* Theme-colored submit control for the editable Contact page form. */
+/* Contact page layout, portrait, and editable WPForms controls. */
+body.page-contact-us .site-main {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	min-height: 0;
+	margin: 0;
+	padding: 40px 0;
+}
+
+body.page-contact-us .site-contact-card {
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: 29.6875% minmax(0, 1fr);
+	column-gap: 5.5208%;
+	width: min(960px, 80vw);
+	min-height: 565px;
+	margin: 0 auto;
+	overflow: hidden;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
+
+body.page-contact-us .site-contact-portrait {
+	min-width: 0;
+	min-height: 565px;
+}
+
+body.page-contact-us .site-contact-portrait-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	min-height: 565px;
+	object-fit: cover;
+	object-position: center;
+}
+
+body.page-contact-us .site-contact-panel {
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 42px 30px 18px 10px;
+}
+
+body.page-contact-us .site-contact-title {
+	margin: 0 0 10px;
+	padding: 0;
+	font-family: "Open Sans", Arial, sans-serif;
+	font-size: 30px;
+	font-weight: 400;
+	line-height: 1.3;
+	color: #333;
+}
+
+body.page-contact-us .site-contact-content > .wp-block-heading:first-child {
+	display: none;
+}
+
+body.page-contact-us .site-contact-content .wpforms-container {
+	width: 100%;
+	margin: 0 !important;
+}
+
+body.page-contact-us .site-contact-content .site-contact-visually-hidden {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	padding: 0 !important;
+	margin: -1px !important;
+	overflow: hidden !important;
+	clip: rect(0, 0, 0, 0) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+}
+
+body.page-contact-us .site-contact-content .wpforms-field-container {
+	width: 100%;
+}
+
+body.page-contact-us .site-contact-content .wpforms-field {
+	box-sizing: border-box;
+	margin: 0 0 6px !important;
+	padding: 0 !important;
+}
+
+body.page-contact-us .site-contact-content .wpforms-field-label {
+	margin: 0 0 5px !important;
+	font-family: "Open Sans", Arial, sans-serif;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.2;
+	color: #333;
+}
+
+body.page-contact-us .site-contact-content input[type="text"],
+body.page-contact-us .site-contact-content input[type="email"],
+body.page-contact-us .site-contact-content input[type="number"],
+body.page-contact-us .site-contact-content textarea {
+	box-sizing: border-box !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	min-height: 50px;
+	padding: 12px 16px !important;
+	border: 1px solid #edcfd2 !important;
+	border-radius: 25px !important;
+	background: #fff !important;
+	box-shadow: none !important;
+	font-family: "Open Sans", Arial, sans-serif;
+	font-size: 14px;
+	font-weight: 400;
+	color: #333;
+}
+
+body.page-contact-us .site-contact-content input[name="wpforms[sally_captcha_answer]"] {
+	background: #eee !important;
+}
+
+body.page-contact-us .site-contact-content input::placeholder,
+body.page-contact-us .site-contact-content textarea::placeholder {
+	font-family: "Open Sans", Arial, sans-serif;
+	font-size: 14px;
+	font-weight: 400;
+	color: #555;
+	opacity: 1;
+}
+
+body.page-contact-us .site-contact-content textarea {
+	height: 150px !important;
+	min-height: 150px !important;
+	border-radius: 24px !important;
+	resize: vertical;
+}
+
+body.page-contact-us .site-contact-content .wpforms-field-limit-text {
+	display: none !important;
+}
+
+body.page-contact-us .site-contact-content .wpforms-submit-container {
+	margin: 0 !important;
+	padding: 0 !important;
+	text-align: right;
+}
+
 body.page-contact-us .wpforms-container .wpforms-submit {
 	background: var(--sally-accent) !important;
 	border: 1px solid var(--sally-accent) !important;
-	border-radius: .5rem;
+	width: 133px;
+	height: 50px;
+	padding: 0 20px;
+	border-radius: 25px;
 	color: #fff !important;
-	font-weight: 700;
+	font-size: 20px;
+	font-weight: 400;
+}
+
+@media (max-width: 767px) {
+	body.page-contact-us .site-contact-card {
+		grid-template-columns: minmax(0, 1fr);
+		column-gap: 0;
+		min-height: 0;
+	}
+
+	body.page-contact-us .site-contact-portrait {
+		height: 220px;
+		min-height: 0;
+	}
+
+	body.page-contact-us .site-contact-portrait-image {
+		height: 220px;
+		min-height: 0;
+		object-position: center 34%;
+	}
+
+	body.page-contact-us .site-contact-panel {
+		padding: 28px 20px 24px;
+	}
+
+	body.page-contact-us .site-contact-content .wpforms-field {
+		margin-bottom: 12px !important;
+	}
 }
 
 body.page-contact-us .wpforms-container .wpforms-submit:hover,
