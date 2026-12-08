@@ -3,6 +3,7 @@
 namespace InstagramFeed\Builder;
 
 use InstagramFeed\Helpers\Util;
+use InstagramFeed\UsageTracking\EventRecorder;
 use SB_Instagram_API_Connect;
 use SB_Instagram_Connected_Account;
 use SB_Instagram_Data_Encryption;
@@ -17,6 +18,16 @@ use SB_Instagram_Parse;
 class SBI_Source
 {
 	protected const BATCH_SIZE = 10;
+
+	/**
+	 * Caps on one sbi_granular_scopes value (SMASH-1817). The broker
+	 * applies the same scope and id caps, so a larger value did not come
+	 * from it. The byte cap is checked before json_decode(): both caps at
+	 * their widest entries encode to about 12 KB.
+	 */
+	private const GRANULAR_SCOPES_MAX_SCOPES = 50;
+	private const GRANULAR_SCOPES_MAX_TARGET_IDS = 200;
+	private const GRANULAR_SCOPES_MAX_BYTES = 16384;
 
 	/**
 	 * AJAX hooks for various feed data related functionality
@@ -92,6 +103,18 @@ class SBI_Source
 		}
 
 		if (isset($_POST['sourcesList']) && !empty($_POST['sourcesList']) && is_array($_POST['sourcesList'])) {
+			// Legacy connect-funnel baseline (SMASH-1856): "completed" is counted
+			// once per FLOW, not per source. This ajax action (nonce + capability
+			// checked above) runs once per broker return, but the loop below saves
+			// every account picked in the multi-account selector -- recording
+			// inside it would count N completions against 1 started beacon and
+			// push the completion rate past 100%. The flow counts only when the
+			// site goes from no connected source to at least one across this
+			// save. That is the same site-level test the started side applies
+			// when the beacon arrives (has_connected_sources()), so numerator
+			// and denominator include and exclude exactly the same flows.
+			$types_before_save = self::get_connected_account_types();
+
 			foreach ($_POST['sourcesList'] as $single_source) :
 				$source_data = array(
 					'access_token' => sanitize_text_field($single_source['access_token']),
@@ -111,6 +134,10 @@ class SBI_Source
 
 				self::process_connecting_source_data($source_data);
 			endforeach;
+
+			if (self::site_gained_first_source($types_before_save, self::get_connected_account_types())) {
+				EventRecorder::record('connection_flow_completed_legacy');
+			}
 		}
 		echo sbi_json_encode(SBI_Feed_Builder::get_source_list());
 		wp_die();
@@ -149,7 +176,7 @@ class SBI_Source
 					}
 				}
 			}
-			$message .= ' <a href="https://smashballoon.com/instagram-feed/docs/errors/" target="_blank" rel="noopener">' . __('Directions on how to resolve this issue', 'instagram-feed') . '</a>';
+			$message .= ' <a href="https://smashballoon.com/instagram-feed/docs/errors/?utm_campaign=instagram-free&utm_source=customizer&utm_medium=docs" target="_blank" rel="noopener">' . __('Directions on how to resolve this issue', 'instagram-feed') . '</a>';
 
 			$return_html = '<div class="sb-alerts-wrap"><div class="sb-alert">';
 			$return_html .= '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">';
@@ -251,6 +278,22 @@ class SBI_Source
 			$source_data['info']['private'] = $connected_account['private'];
 		}
 
+		if ($account_type === 'business') {
+			$stashed = get_transient('sbi_connect_baseline_' . get_current_user_id());
+			$token_matches = !empty($stashed['token_hash'])
+				&& is_string($stashed['token_hash'])
+				&& !empty($connected_account['access_token'])
+				&& is_string($connected_account['access_token'])
+				&& hash_equals($stashed['token_hash'], hash('sha256', $connected_account['access_token']));
+			if ($token_matches && !empty($stashed['baseline']) && is_array($stashed['baseline'])) {
+				$info_array = json_decode($source_data['info'], true);
+				if (is_array($info_array)) {
+					$info_array['connect_baseline'] = $stashed['baseline'];
+					$source_data['info'] = sbi_json_encode($info_array);
+				}
+			}
+		}
+
 		if (empty($source_data['error']) || $connect_if_error) {
 			$args = array(
 				'username' => $source_data['username'],
@@ -258,10 +301,7 @@ class SBI_Source
 			$results = SBI_Db::source_query($args);
 			$already_connected = isset($results[0]) && $results[0]['username'] === $source_data['username'];
 
-			if ($already_connected) {
-				SBI_Db::delete_source($results[0]['id']);
-			}
-			self::update_or_insert($source_data);
+			self::update_or_insert($source_data, $already_connected ? (int)$results[0]['id'] : 0);
 		}
 
 		$source_data['record_id'] = 0;
@@ -284,12 +324,13 @@ class SBI_Source
 	 * Used to update or insert connected accounts (sources)
 	 *
 	 * @param array $source_data
+	 * @param int   $record_id   Row id of an existing source to update in place.
 	 *
 	 * @return bool
 	 *
 	 * @since 6.0
 	 */
-	public static function update_or_insert($source_data)
+	public static function update_or_insert($source_data, $record_id = 0)
 	{
 		$result = false;
 
@@ -298,9 +339,22 @@ class SBI_Source
 				$source_data['info'] = sbi_json_encode($source_data['info']);
 			}
 
-			if (self::exists_in_database($source_data)) {
+			if ($record_id || self::exists_in_database($source_data)) {
 				$source_data['last_updated'] = date('Y-m-d H:i:s');
-				$result = self::update($source_data, false) !== false;
+				// A known row id (reconnect) is updated in place so the row id is kept.
+				// Reset the columns the old delete plus insert reset (same defaults as
+				// SBI_Db::source_insert()), so a reconnect clears a stored error and a stale
+				// expiry. The row's author is kept.
+				if ($record_id) {
+					$source_data += array(
+						'error' => '',
+						'expires' => '2037-12-30 00:00:00',
+					);
+				}
+				$updated = $record_id
+					? SBI_Db::source_update($source_data, array('record_id' => $record_id))
+					: self::update($source_data, false);
+				$result = $updated !== false;
 			} elseif (isset($source_data['access_token'])) {
 				$result = self::insert($source_data) !== false;
 			}
@@ -448,6 +502,333 @@ class SBI_Source
 	}
 
 	/**
+	 * Distinct account_type values present in the sources table.
+	 *
+	 * The one snapshot both sides of the connect-funnel baseline
+	 * (SMASH-1856) read, and only its emptiness matters to them. The started
+	 * side asks it through has_connected_sources() when the beacon arrives;
+	 * the completed side takes it before and after each broker-return save
+	 * and hands the pair to site_gained_first_source(). Both read the table
+	 * at request time, never a value cached at page load, so a source the
+	 * user deleted in-page before clicking connect is already gone from it.
+	 *
+	 * @return string[]
+	 *
+	 * @since 6.13 (SMASH-1856)
+	 */
+	private static function get_connected_account_types()
+	{
+		global $wpdb;
+		$sources_table = $wpdb->prefix . 'sbi_sources';
+		$table_exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $sources_table)) === $sources_table;
+		if (!$table_exists) {
+			return array();
+		}
+
+		$types = $wpdb->get_col("SELECT DISTINCT account_type FROM {$sources_table}"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name derived from $wpdb->prefix, not user input.
+
+		return is_array($types) ? $types : array();
+	}
+
+	/**
+	 * Whether the site has at least one connected Instagram source.
+	 *
+	 * The started-side gate of the connect-funnel baseline (SMASH-1856):
+	 * SmashUsageTracking::ajax_record_event() drops the
+	 * connection_flow_started_legacy beacon when this is true, so only
+	 * first connects enter the funnel. It runs when the beacon arrives, at
+	 * click time, and reads the same snapshot the completed side takes just
+	 * before its save, so both sides classify a flow the same way.
+	 * Reconnects, extra accounts and account-type conversions all start on
+	 * a site that already has a source, so they are left out of both counts.
+	 *
+	 * @return bool
+	 *
+	 * @since 6.13 (SMASH-1856)
+	 */
+	public static function has_connected_sources()
+	{
+		return !empty(self::get_connected_account_types());
+	}
+
+	/**
+	 * True when the pre/post-save snapshots show the site going from no
+	 * connected source to at least one: the flow-level "first connect
+	 * completed" signal of the connect-funnel baseline (SMASH-1856).
+	 *
+	 * The metric is the first-connect completion rate: of the connect
+	 * attempts started on a site with no connected source, the share that
+	 * end with at least one source saved from the broker return. The
+	 * started side applies the same test at click time
+	 * (has_connected_sources()), so a flow is counted on both sides or on
+	 * neither. The account type is chosen on the broker, after the handoff,
+	 * and this test does not depend on which one the user picked. A retry
+	 * is a new attempt, so N starts and 1 completion is the right reading.
+	 *
+	 * Saving several accounts from the multi-account selector is still one
+	 * transition, so one completion. A later call in the same flow (the
+	 * builder screen runs maybe_source_connection_data() twice per request,
+	 * and a reloaded return URL runs it again) takes its pre-save snapshot
+	 * after the first save, so it cannot record a second completion.
+	 *
+	 * @param string[] $types_before account_type values before the save.
+	 * @param string[] $types_after  account_type values after the save.
+	 *
+	 * @return bool
+	 *
+	 * @since 6.13 (SMASH-1856)
+	 */
+	private static function site_gained_first_source($types_before, $types_after)
+	{
+		return empty($types_before) && !empty($types_after);
+	}
+
+	/**
+	 * Retrieves the permissions granted to the connecting user's token,
+	 * parsed into granted and declined scope lists for the connect
+	 * baseline. Returns null when the request fails so a connect is
+	 * never blocked by this call.
+	 *
+	 * @param string $access_token The user access token from the connect flow.
+	 *
+	 * @return array|null
+	 */
+	public static function fetch_connect_permissions($access_token)
+	{
+		$url = 'https://graph.facebook.com/me/permissions?access_token=' . $access_token;
+		$args = array(
+			'timeout' => 60,
+		);
+		$result = wp_safe_remote_get($url, $args);
+
+		if (is_wp_error($result)) {
+			return null;
+		}
+
+		$permissions_data = json_decode($result['body'], true);
+
+		if (!is_array($permissions_data) || !isset($permissions_data['data'])) {
+			return null;
+		}
+
+		$permission_sets = array(
+			'scopes' => array(),
+			'declined_scopes' => array(),
+		);
+		foreach ($permissions_data['data'] as $permission) {
+			if (empty($permission['permission']) || empty($permission['status'])) {
+				continue;
+			}
+			if ($permission['status'] === 'granted') {
+				$permission_sets['scopes'][] = $permission['permission'];
+			} elseif ($permission['status'] === 'declined') {
+				$permission_sets['declined_scopes'][] = $permission['permission'];
+			}
+		}
+
+		return $permission_sets;
+	}
+
+	/**
+	 * Builds the connect-time baseline stored with each source: the
+	 * granted/declined scope set, the asset ids visible to the token,
+	 * and the data-access expiry and per-scope target ids when the
+	 * broker forwards them. Fields the current flow can't provide are
+	 * stored as null so sources with a baseline are distinguishable from
+	 * sources connected before one was captured.
+	 *
+	 * The data-access expiry and granular_scopes are only as trustworthy as
+	 * sbi_access_token on the connect return: the sbi_con nonce gates them,
+	 * but the plugin does not verify the v2 MAC (the broker checks it at
+	 * /v2/return), so no reader may treat them as authenticated.
+	 *
+	 * Asset lists are bounded by the connect flow's limit=500 accounts
+	 * request — the stored size budget depends on that cap. The
+	 * granular_scopes list is bounded by the caps in
+	 * sanitize_granular_scopes().
+	 *
+	 * @param array|null $permission_sets Parsed sets from fetch_connect_permissions(), or null when unavailable.
+	 * @param array|null $accounts_data Response of /me/accounts, or null when unavailable.
+	 * @param int|null   $data_access_expires_at Data-access expiry timestamp when the flow provides one.
+	 *                                           0 means Meta set no data-access expiry. A negative int or
+	 *                                           a non-canonical string is stored as null.
+	 * @param array|null $granular_scopes List from sanitize_granular_scopes(), or null when the broker sent none.
+	 *
+	 * @return array
+	 */
+	public static function build_connect_baseline(
+		$permission_sets,
+		$accounts_data,
+		$data_access_expires_at = null,
+		$granular_scopes = null
+	) {
+		$defaults = array(
+			'scopes' => null,
+			'declined_scopes' => null,
+		);
+		$permission_sets = is_array($permission_sets) ? array_merge($defaults, $permission_sets) : $defaults;
+
+		$asset_targets = null;
+		$page_assets = isset($accounts_data['data']) ? $accounts_data['data'] : null;
+		if (null !== $page_assets) {
+			$asset_targets = array(
+				'pages' => array(),
+				'instagram_business' => array(),
+			);
+			foreach ((array)$page_assets as $asset) {
+				if (!empty($asset['id'])) {
+					$asset_targets['pages'][] = (string)$asset['id'];
+				}
+				if (!empty($asset['instagram_business_account']['id'])) {
+					$asset_targets['instagram_business'][] = (string)$asset['instagram_business_account']['id'];
+				}
+			}
+		}
+
+		// States why scopes are null: the token family exposes no scope
+		// surface at all, or a scope surface exists but the fetch failed.
+		$capture_status = 'scopes_captured';
+		if (null === $permission_sets['scopes']) {
+			$capture_status = null === $asset_targets ? 'no_scope_surface' : 'scopes_unavailable';
+		}
+
+		return array(
+			'baseline_version' => 1,
+			'capture_status' => $capture_status,
+			'captured_at' => time(),
+			// 0 is Meta's "no data-access expiry", a real value: only a
+			// missing or non-canonical one is stored as null.
+			'data_access_expires_at' => self::sanitize_data_access_expiry($data_access_expires_at),
+			'scopes' => $permission_sets['scopes'],
+			'declined_scopes' => $permission_sets['declined_scopes'],
+			'granular_scopes' => is_array($granular_scopes) ? $granular_scopes : null,
+			'asset_targets' => $asset_targets,
+		);
+	}
+
+	/**
+	 * Returns a data-access expiry as a non-negative int, or null. The
+	 * broker's CallbackContract::dataAccessExpiry() only emits a canonical
+	 * digit string, so this accepts that or a non-negative int and nothing
+	 * else is_numeric() would coerce: a sign, a space, a decimal point, an
+	 * exponent, a leading zero or a value past PHP_INT_MAX gives null. 0 is
+	 * Meta's "no data-access expiry" and is kept.
+	 *
+	 * @param mixed $value The request value, or an int from a caller.
+	 *
+	 * @return int|null
+	 */
+	private static function sanitize_data_access_expiry($value)
+	{
+		if (is_int($value)) {
+			return $value >= 0 ? $value : null;
+		}
+
+		if (!is_string($value) || 1 !== preg_match('/\A[0-9]+\z/', $value)) {
+			return null;
+		}
+
+		return (string)(int)$value === $value ? (int)$value : null;
+	}
+
+	/**
+	 * Validates the sbi_granular_scopes value the connect broker forwards
+	 * (SMASH-1817): the per-scope granular_scopes from Meta's debug_token,
+	 * as JSON shaped [{"scope":"…","target_ids":["…",…]},…]. target_ids
+	 * is optional.
+	 *
+	 * The value comes from the redirect query string, so its shape is not
+	 * trusted, and its origin is only as trustworthy as sbi_access_token
+	 * (see build_connect_baseline()). The checks repeat the broker's rules:
+	 *  - a scope matches ^[a-z_]{1,64}$ and a target id ^[0-9]{1,32}$;
+	 *  - an entry with any bad part is dropped whole, because a partial
+	 *    target list would read as a lost asset in a later baseline diff;
+	 *  - a value over the byte, scope or id cap is dropped whole.
+	 *
+	 * Every kept character is [a-z_0-9], so the stored list is inert at any
+	 * sink, including after wp_localize_script() decodes it.
+	 *
+	 * @param mixed $raw The unslashed request value.
+	 *
+	 * @return array|null List of array('scope' => string, 'target_ids' => string[]|null),
+	 *                    or null when the value is absent or unusable.
+	 */
+	public static function sanitize_granular_scopes($raw)
+	{
+		if (!is_string($raw) || $raw === '' || strlen($raw) > self::GRANULAR_SCOPES_MAX_BYTES) {
+			return null;
+		}
+
+		// Decoded without $assoc so a JSON object stays a stdClass: only a
+		// JSON array becomes a PHP array. Depth 4 fits list > entry >
+		// target_ids > id exactly; deeper input fails to decode.
+		$entries = json_decode($raw, false, 4);
+		if (!is_array($entries) || count($entries) > self::GRANULAR_SCOPES_MAX_SCOPES) {
+			return null;
+		}
+
+		$granular_scopes = array();
+		$target_id_total = 0;
+		foreach ($entries as $entry) {
+			if (is_object($entry) && isset($entry->target_ids) && is_array($entry->target_ids)) {
+				$target_id_total += count($entry->target_ids);
+			}
+			$valid_entry = self::sanitize_granular_scope_entry($entry);
+			if (null !== $valid_entry) {
+				$granular_scopes[] = $valid_entry;
+			}
+		}
+
+		if ($target_id_total > self::GRANULAR_SCOPES_MAX_TARGET_IDS) {
+			return null;
+		}
+
+		// A non-empty list with no valid entry tells us nothing; storing an
+		// empty list would claim the token holds no granular scopes.
+		if (!empty($entries) && empty($granular_scopes)) {
+			return null;
+		}
+
+		return $granular_scopes;
+	}
+
+	/**
+	 * Validates one granular_scopes entry for sanitize_granular_scopes().
+	 *
+	 * @param mixed $entry One decoded list element (a stdClass for a JSON object).
+	 *
+	 * @return array|null array('scope' => string, 'target_ids' => string[]|null), or null when malformed.
+	 */
+	private static function sanitize_granular_scope_entry($entry)
+	{
+		if (!is_object($entry) || !isset($entry->scope) || !is_string($entry->scope)) {
+			return null;
+		}
+		// \A and \z, not ^ and $: $ also matches before a trailing newline.
+		if (!preg_match('/\A[a-z_]{1,64}\z/', $entry->scope)) {
+			return null;
+		}
+
+		$target_ids = null;
+		if (property_exists($entry, 'target_ids')) {
+			if (!is_array($entry->target_ids)) {
+				return null;
+			}
+			foreach ($entry->target_ids as $target_id) {
+				if (!is_string($target_id) || !preg_match('/\A[0-9]{1,32}\z/', $target_id)) {
+					return null;
+				}
+			}
+			$target_ids = $entry->target_ids;
+		}
+
+		return array(
+			'scope' => $entry->scope,
+			'target_ids' => $target_ids,
+		);
+	}
+
+	/**
 	 * Used as a listener for the account connection process. If
 	 * data is returned from the account connection processed it's used
 	 * to generate the list of possible sources to chose from.
@@ -462,10 +843,23 @@ class SBI_Source
 		if (!wp_verify_nonce($nonce, 'sbi_con')) {
 			return false;
 		}
+
+		// Forwarded by the connect broker (SMASH-1817); absent from older
+		// brokers. A data_access_expiration_time of 0 is Meta's "no
+		// data-access expiry" and is kept: null is reserved for "the broker
+		// sent none" or a value the broker never sends.
+		$data_access_expires_at = isset($_GET['sbi_data_access_expiration_time'])
+			? self::sanitize_data_access_expiry($_GET['sbi_data_access_expiration_time'])
+			: null;
+		// JSON, so it must be unslashed before decoding. Validated in full.
+		$granular_scopes = isset($_GET['sbi_granular_scopes'])
+			? self::sanitize_granular_scopes(wp_unslash($_GET['sbi_granular_scopes']))
+			: null;
+
 		if (isset($_GET['sbi_access_token']) && isset($_GET['sbi_graph_api'])) {
-			return self::retrieve_available_advanced_business_accounts();
+			return self::retrieve_available_advanced_business_accounts($data_access_expires_at, $granular_scopes);
 		} elseif (isset($_GET['sbi_access_token']) && isset($_GET['sbi_account_type'])) {
-			return self::retrieve_available_basic_accounts();
+			return self::retrieve_available_basic_accounts($data_access_expires_at, $granular_scopes);
 		}
 
 		return false;
@@ -474,12 +868,17 @@ class SBI_Source
 	/**
 	 * Uses the Facebook API to retrieve a list of business accounts
 	 *
+	 * @param int|null   $data_access_expires_at Data-access expiry timestamp when the flow provides one.
+	 * @param array|null $granular_scopes Validated per-scope target ids when the broker forwards them.
+	 *
 	 * @return array|bool
 	 *
 	 * @since 6.0
 	 */
-	public static function retrieve_available_advanced_business_accounts()
-	{
+	public static function retrieve_available_advanced_business_accounts(
+		$data_access_expires_at = null,
+		$granular_scopes = null
+	) {
 
 		$return = array(
 			'type' => 'business',
@@ -543,6 +942,26 @@ class SBI_Source
 		}
 		$return['numFound'] = count($pages_data_arr['data']);
 
+		$connect_baseline = self::build_connect_baseline(
+			self::fetch_connect_permissions($access_token),
+			$pages_data_arr,
+			$data_access_expires_at,
+			$granular_scopes
+		);
+		// Held briefly so the source rows written when the user picks accounts
+		// (a separate request) receive the baseline. The token fingerprint pins
+		// it to this connect's token — other write paths can never adopt it.
+		// Deliberately not deleted on first use: one connect can persist
+		// several picked sources across requests within the TTL.
+		set_transient(
+			'sbi_connect_baseline_' . get_current_user_id(),
+			array(
+				'token_hash' => hash('sha256', $access_token),
+				'baseline' => $connect_baseline,
+			),
+			15 * MINUTE_IN_SECONDS
+		);
+
 		foreach ($pages_data_arr['data'] as $page_data) {
 			if (isset($page_data['instagram_business_account'])) {
 				$instagram_business_id = $page_data['instagram_business_account']['id'];
@@ -560,6 +979,7 @@ class SBI_Source
 
 					$instagram_biz_img = isset($instagram_account_data['profile_picture_url']) ? $instagram_account_data['profile_picture_url'] : false;
 					$instagram_account_data['connect_type'] = 'business_advanced';
+					$instagram_account_data['connect_baseline'] = $connect_baseline;
 					$source_data = array(
 						'access_token' => $access_token,
 						'id' => $instagram_business_id,
@@ -582,12 +1002,12 @@ class SBI_Source
 					$matches_existing_personal = isset($results[0]) && in_array($results[0]['account_type'], array('personal', 'basic'));
 
 					if ($already_connected_as_business_account) {
-						SBI_Db::delete_source($results[0]['id']);
-						self::update_or_insert($source_data);
+						self::update_or_insert($source_data, (int)$results[0]['id']);
 					} elseif ($matches_existing_personal && $return['numFound'] === 1) {
+						// No connection_flow_completed_legacy here (SMASH-1856): this
+						// converts an existing source, so it is never a first connect.
 						$return['didQuickUpdate'] = true;
-						SBI_Db::delete_source($results[0]['id']);
-						self::update_or_insert($source_data);
+						self::update_or_insert($source_data, (int)$results[0]['id']);
 					}
 				} else {
 					$page_error = $result;
@@ -600,7 +1020,7 @@ class SBI_Source
 				'error' => array(
 					'code' => 'No Accounts Found',
 					'message' => __('Couldn\'t find Business Profile', 'instagram-feed'),
-					'details' => sprintf(__('Uh oh. It looks like this Facebook account is not currently connected to an Instagram Business profile. Please check that you are logged into the %1$sFacebook account%2$s in this browser which is associated with your Instagram Business Profile. If you are, in fact, logged-in to the correct account please make sure you have Instagram accounts connected with your Facebook account by following %3$sthis FAQ%4$s', 'instagram-feed'), '<a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">', '</a>', '<a href="https://smashballoon.com/reconnecting-an-instagram-business-profile/" target="_blank" rel="noopener">', '</a>'),
+					'details' => sprintf(__('Uh oh. It looks like this Facebook account is not currently connected to an Instagram Business profile. Please check that you are logged into the %1$sFacebook account%2$s in this browser which is associated with your Instagram Business Profile. If you are, in fact, logged-in to the correct account please make sure you have Instagram accounts connected with your Facebook account by following %3$sthis FAQ%4$s', 'instagram-feed'), '<a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">', '</a>', '<a href="https://smashballoon.com/reconnecting-an-instagram-business-profile/?utm_campaign=instagram-free&utm_source=customizer&utm_medium=docs" target="_blank" rel="noopener">', '</a>'),
 				),
 			);
 		}
@@ -612,11 +1032,14 @@ class SBI_Source
 	 * Uses the Instagram Basic Display API to get available personal
 	 * accounts
 	 *
+	 * @param int|null   $data_access_expires_at Data-access expiry timestamp when the flow provides one.
+	 * @param array|null $granular_scopes Validated per-scope target ids when the broker forwards them.
+	 *
 	 * @return array|bool
 	 *
 	 * @since 6.0
 	 */
-	public static function retrieve_available_basic_accounts()
+	public static function retrieve_available_basic_accounts($data_access_expires_at = null, $granular_scopes = null)
 	{
 		$encryption = new SB_Instagram_Data_Encryption();
 		$return = array(
@@ -658,6 +1081,11 @@ class SBI_Source
 			$header_details_array = self::merge_account_details($header_details_array, $source_data);
 			$source_data['username'] = $header_details_array['username'];
 			$header_details_array['connect_type'] = $connect_type;
+			// No scope or asset surface exists for Instagram-Login tokens; the
+			// baseline still records when the source was connected and any
+			// data-access expiry or granular scopes the broker forwards.
+			$header_details_array['connect_baseline'] =
+				self::build_connect_baseline(null, null, $data_access_expires_at, $granular_scopes);
 			$header_details = sbi_json_encode($header_details_array);
 		} else {
 			$source_data['error'] = $connection;
@@ -706,12 +1134,21 @@ class SBI_Source
 
 			$return['notice'] = __('The Instagram account you are logged into is already connected as a "business" account. Remove the business account if you\'d like to connect as a basic account instead (not recommended).', 'instagram-feed');
 		} else {
+			// Legacy connect-funnel baseline (SMASH-1856): the personal/basic
+			// return handler inserts the source directly and sets didQuickUpdate,
+			// which skips the picker and builder_update_multiple() entirely --
+			// without the check HERE, a first connect through Basic would fire
+			// started but never completed. The snapshot is taken before the
+			// save below, so a reconnect never looks like the site gaining
+			// its first source.
+			$types_before_save = self::get_connected_account_types();
+
 			if ($matches_existing_personal) {
 				$return['matchingExistingAccounts'] = $results[0];
-				SBI_Db::delete_source($results[0]['id']);
 			}
 
-			$update_result = self::update_or_insert($source_data);
+			$record_id = $matches_existing_personal ? (int)$results[0]['id'] : 0;
+			$update_result = self::update_or_insert($source_data, $record_id);
 			if ($update_result === false) {
 				return array(
 					'error' => array(
@@ -720,6 +1157,10 @@ class SBI_Source
 						'details' => __('Failed to update or insert the source data.', 'instagram-feed'),
 					),
 				);
+			}
+
+			if (self::site_gained_first_source($types_before_save, self::get_connected_account_types())) {
+				EventRecorder::record('connection_flow_completed_legacy');
 			}
 
 			$return['didQuickUpdate'] = true;
@@ -925,6 +1366,18 @@ class SBI_Source
 				$connected_account['bio'] = $info['biography'];
 			}
 
+			if (!empty($info['last_refresh_attempt'])) {
+				$connected_account['last_refresh_attempt'] = (int)$info['last_refresh_attempt'];
+			}
+
+			if (!empty($info['last_refresh_success'])) {
+				$connected_account['last_refresh_success'] = (int)$info['last_refresh_success'];
+			}
+
+			if (!empty($info['refresh_failure_count'])) {
+				$connected_account['refresh_failure_count'] = (int)$info['refresh_failure_count'];
+			}
+
 			$connected_account['local_avatar_url'] = SB_Instagram_Connected_Account::maybe_local_avatar($source_datum['username'], $avatar);
 
 			$connected_accounts[$source_datum['account_id']] = $connected_account;
@@ -949,7 +1402,7 @@ class SBI_Source
 	/**
 	 * Updates Personal Account Bio
 	 *
-	 * @return array|bool
+	 * @return bool Whether the bio was saved. False when the source has no info, or its info no longer decrypts.
 	 *
 	 * @since 6.0.8
 	 */
@@ -959,10 +1412,16 @@ class SBI_Source
 		if (isset($source['info'])) {
 			$encryption = new SB_Instagram_Data_Encryption();
 			$info = json_decode($encryption->maybe_decrypt($source['info']), true);
+			if (!is_array($info)) {
+				// The info no longer decrypts (changed WordPress keys or salts). Keep it as it is: it decrypts again if
+				// the keys come back, and Reconnect rewrites it otherwise.
+				return false;
+			}
 			$info = array('biography' => $bio) + $info;
 			$to_update = array();
 			$to_update['info'] = json_encode($info);
-			SBI_Db::source_update($to_update, array('id' => $account_id));
+			return false !== SBI_Db::source_update($to_update, array('id' => $account_id));
 		}
+		return false;
 	}
 }

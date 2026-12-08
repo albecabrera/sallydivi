@@ -29,6 +29,11 @@ if (!function_exists('humbug_phpscoper_expose_class')) {
         }
     }
 }
-humbug_phpscoper_expose_class('ComposerAutoloaderInitb2e3b3853ee8eef122f948f4c32012ac', 'InstagramFeed\Vendor\ComposerAutoloaderInitb2e3b3853ee8eef122f948f4c32012ac');
+humbug_phpscoper_expose_class('ComposerAutoloaderInit95c95d6db708f7e953e8feb23e4f3bd6', 'InstagramFeed\Vendor\ComposerAutoloaderInit95c95d6db708f7e953e8feb23e4f3bd6');
+
+// Function aliases. For more information see:
+// https://github.com/humbug/php-scoper/blob/master/docs/further-reading.md#function-aliases
+if (!function_exists('sbc_about_us_icon')) { function sbc_about_us_icon() { return \InstagramFeed\Vendor\sbc_about_us_icon(...func_get_args()); } }
+if (!function_exists('sbc_about_us_kses')) { function sbc_about_us_kses() { return \InstagramFeed\Vendor\sbc_about_us_kses(...func_get_args()); } }
 
 return $loader;

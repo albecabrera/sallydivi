@@ -60,7 +60,7 @@ class Updater {
 				'id'          => $base_name,
 				'slug'        => $slug,
 				'plugin'      => $base_name,
-				'new_version' => $transient->checked,
+				'new_version' => $transient->checked[ $base_name ],
 			);
 
 			if ( isset( $transient->response[ $base_name ] ) ) {

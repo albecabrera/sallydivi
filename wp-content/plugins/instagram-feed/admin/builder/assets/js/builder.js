@@ -40,9 +40,6 @@ sbiBuilder = new Vue({
         pluginType: sbi_builder.pluginType,
         genericText: sbi_builder.genericText,
         ajaxHandler: sbi_builder.ajax_handler,
-        adminPostURL: sbi_builder.adminPostURL,
-        widgetsPageURL: sbi_builder.widgetsPageURL,
-        themeSupportsWidgets: sbi_builder.themeSupportsWidgets,
         translatedText: sbi_builder.translatedText,
         socialShareLink: sbi_builder.socialShareLink,
         licenseType: sbi_builder.licenseType,
@@ -54,7 +51,6 @@ sbiBuilder = new Vue({
         allFeedsScreen: sbi_builder.allFeedsScreen,
         extensionsPopup: sbi_builder.extensionsPopup,
         mainFooterScreen: sbi_builder.mainFooterScreen,
-        embedPopupScreen: sbi_builder.embedPopupScreen,
 
         selectSourceScreen: sbi_builder.selectSourceScreen,
         customizeScreensText: sbi_builder.customizeScreens,
@@ -99,7 +95,6 @@ sbiBuilder = new Vue({
                 'welcome',
                 'selectFeed'
             ],
-            footerWidget: false,
 
             // welcome, selectFeed
             pageScreen: 'welcome',
@@ -122,9 +117,6 @@ sbiBuilder = new Vue({
             clipboardCopiedNotif: false,
             legacyFeedsShown: false,
             editName: false,
-            embedPopup: false,
-            embedPopupScreen: 'step_1',
-            embedPopupSelectedPage: null,
 
             moderationMode: false,
 
@@ -194,7 +186,6 @@ sbiBuilder = new Vue({
 
         customizerFeedDataInitial: null,
         customizerFeedData: sbi_builder.customizerFeedData,
-        wordpressPageLists: sbi_builder.wordpressPageLists,
         iscustomizerScreen: (sbi_builder.customizerFeedData != undefined && sbi_builder.customizerFeedData != false),
 
         customizerSidebarBuilder: sbi_builder.customizerSidebarBuilder,
@@ -270,6 +261,9 @@ sbiBuilder = new Vue({
         appLoaded: false,
         previewLoaded: false,
         loadingBar: true,
+        // Polite live-region text for save status (Saving / Saved / Failed).
+        // Bound into a role=status aria-live=polite div in the customizer header.
+        statusMessage: '',
         notificationElement: {
             type: 'success', // success, error, warning, message
             text: '',
@@ -288,6 +282,7 @@ sbiBuilder = new Vue({
         onboardingSuccessMessages: sbi_builder.onboardingWizardContent.successMessages,
         onboardingSuccessMessagesDisplay: [],
         onboardingWizardDone: 'false',
+        stepAnnouncement: '',
         isSetupPage: sbi_builder.isSetupPage,
         setupLicencekey: '',
         setupLicencekeyError: null,
@@ -373,6 +368,9 @@ sbiBuilder = new Vue({
         if (sbiStorage?.setCurrentStep !== undefined) {
             self.currentOnboardingWizardStep = 1;
             sbiStorage.removeItem("setCurrentStep");
+            if ( typeof window.sbiSmashUsageRecordEvent === 'function' ) {
+                window.sbiSmashUsageRecordEvent( 'setup_wizard_started' );
+            }
         }
 
     },
@@ -397,6 +395,54 @@ sbiBuilder = new Vue({
             self.ajaxPost(updateFeedData, function (_ref) {
                 var data = _ref.data;
             });
+        },
+
+        /**
+         * Save the feed, then open the sb-customizer Embed Feed modal.
+         */
+        openEmbedModal: function () {
+            var self = this,
+                notify = function (type, text, ms) {
+                    var note = self.notificationElement = {type: type, text: text, shown: 'shown'};
+                    setTimeout(function () {
+                        note.shown = 'hidden';
+                    }, ms || 3000);
+                    return note;
+                },
+                showShortcode = function (textKey) {
+                    // processNotification keeps save toasts off this notice while it shows.
+                    self.embedNotice = notify('error', self.genericText[textKey].replace('%s', '[instagram-feed feed=' + self.customizerFeedData.feed_info.id + ']'), 15000);
+                },
+                modal = null;
+            // Quiet save: the success toast would replace the Embed notices below.
+            self.saveFeedSettings(false, true);
+            // Add to a Page relies on the feed block, which registers through block.json (WordPress 5.8+).
+            if (!window.SBEmbedModal || !sbi_builder.embedModalSupported) {
+                showShortcode('embedUnavailable');
+                return;
+            }
+            try {
+                modal = window.SBEmbedModal.open({
+                    feedId: self.customizerFeedData.feed_info.id,
+                    canCreatePages: !!sbi_builder.canCreatePages,
+                    onCopy: function (text) {
+                        notify('success', text);
+                    },
+                    onCopyFailed: function () {
+                        notify('error', self.genericText.copyFailed);
+                    },
+                    onCreateFailed: function (error) {
+                        // Close the modal so the builder toast is visible.
+                        if (modal && modal.close) {
+                            modal.close();
+                        }
+                        notify('error', (error && error.message) || self.genericText.createPageFailed, 8000);
+                    }
+                });
+            } catch (e) {
+                // The modal could not mount: give the shortcode instead.
+                showShortcode('embedOpenFailed');
+            }
         },
 
         /**
@@ -435,9 +481,6 @@ sbiBuilder = new Vue({
             if (viewName == 'editName') {
                 document.getElementById("sbi-csz-hd-input").focus();
             }
-            if (viewName == 'embedPopup' && ajaxAction == true) {
-                self.saveFeedSettings();
-            }
 
             if ((viewName == 'sourcePopup' || viewName == 'sourcePopupType') && sourcePopupType == 'creationRedirect') {
                 self.viewsActive.sourcePopupScreen = 'redirect_1';
@@ -465,6 +508,23 @@ sbiBuilder = new Vue({
 
             if (viewName == 'installPluginPopup') {
                 self.viewsActive.installPluginModal = pluginName;
+                // SMASH-1378 a11y (WCAG 2.4.3): move focus into the install-plugin
+                // dialog on open so keyboard/SR users land on its title instead of
+                // being stranded on the now-hidden sub-menu trigger.
+                if (self.viewsActive.installPluginPopup === true) {
+                    self.$nextTick(function () {
+                        var modal = document.querySelector('.sbi-install-plugin-modal');
+                        if (!modal) return;
+                        var heading = modal.querySelector('h3');
+                        if (heading) {
+                            if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+                            heading.focus();
+                        } else {
+                            var closeBtn = modal.querySelector('.sbi-fb-popup-cls');
+                            if (closeBtn) closeBtn.focus();
+                        }
+                    });
+                }
             }
 
             self.movePopUp();
@@ -495,8 +555,32 @@ sbiBuilder = new Vue({
          * @since 4.0
          */
         switchScreen: function (screenType, screenName) {
+            let self = this;
             this.viewsActive[screenType] = screenName;
             sbiBuilder.$forceUpdate();
+            // SMASH-1378 a11y (WCAG 2.4.3): step transitions swap the visible
+            // section via v-if, but focus stayed on the now-hidden Next button
+            // and fell through to the next focusable in the DOM (the floating
+            // Help Widget button). Move focus into the newly shown step's
+            // heading so keyboard/SR users keep their place in the flow. Mirrors
+            // the customizer step-heading-focus pattern used elsewhere in 1378.
+            self.$nextTick(function () {
+                let createCtn = document.querySelector('.sbi-fb-create-ctn');
+                if (!createCtn) return;
+                // The visible step is the section container that is NOT hidden
+                // by its v-if (Vue removes hidden v-if nodes from the DOM).
+                let heading = createCtn.querySelector(
+                    '.sbi-fb-types-ctn h4, .sbi-fb-slctsrc-ctn h4, .sbi-fb-sec-heading h4'
+                );
+                if (!heading) return;
+                if (!heading.hasAttribute('tabindex')) {
+                    heading.setAttribute('tabindex', '-1');
+                }
+                heading.focus();
+                if (typeof heading.scrollIntoView === 'function') {
+                    heading.scrollIntoView({ block: 'nearest' });
+                }
+            });
         },
 
         /**
@@ -1649,16 +1733,59 @@ sbiBuilder = new Vue({
          * @since 4.0
          */
         showColorPickerPospup: function (controlId) {
-            this.customizerScreens.activeColorPicker = controlId;
+            let self = this;
+            self.customizerScreens.activeColorPicker = controlId;
+            // SMASH-1378 a11y: move focus into the picker dialog when it
+            // opens so keyboard users can immediately interact with it.
+            self.$nextTick(function () {
+                let popup = document.getElementById('sb-colorpicker-popup-' + controlId);
+                if (!popup) return;
+                // Prefer the first focusable input inside the sketch-picker
+                // (hex/RGB/A inputs). Fall back to the picker dialog itself.
+                let focusable = popup.querySelector('input, [tabindex]:not([tabindex="-1"]), button');
+                if (focusable && focusable !== popup) {
+                    focusable.focus();
+                } else {
+                    popup.focus();
+                }
+            });
         },
 
         /**
          * Hide Color Picker
          *
+         * When a controlId is passed (keyboard dismissal via Esc), focus is
+         * returned to the swatch button so tab order stays predictable. The
+         * mouse-driven clickaway path calls this without an argument, which
+         * skips the refocus so we don't steal focus from wherever the user
+         * just clicked.
+         *
          * @since 4.0
          */
-        hideColorPickerPospup: function () {
-            this.customizerScreens.activeColorPicker = null;
+        hideColorPickerPospup: function (controlId) {
+            let self = this;
+            self.customizerScreens.activeColorPicker = null;
+            if (typeof controlId === 'string' && controlId) {
+                // SMASH-1378 a11y: explicit keyboard dismissal — return
+                // focus to the originating swatch button.
+                self.$nextTick(function () {
+                    let swatch = document.getElementById('sb-colorpicker-swatch-' + controlId);
+                    if (swatch) swatch.focus();
+                });
+            }
+        },
+
+        /**
+         * Toggle Color Picker (open if closed, close if open)
+         *
+         * @since SMASH-1378
+         */
+        toggleColorPickerPospup: function (controlId) {
+            if (this.customizerScreens.activeColorPicker === controlId) {
+                this.hideColorPickerPospup(controlId);
+            } else {
+                this.showColorPickerPospup(controlId);
+            }
         },
 
         switchCustomizerPreviewDevice: function (previewScreen) {
@@ -1689,6 +1816,35 @@ sbiBuilder = new Vue({
             }
 
             sbiBuilder.$forceUpdate();
+        },
+        /**
+         * WAI-ARIA tablist keyboard navigation for the customizer sidebar tabs.
+         * Moves focus and activates the next/previous tab on Left/Right/Home/End.
+         *
+         * @param {KeyboardEvent} event
+         * @param {string} direction  'left' | 'right' | 'home' | 'end'
+         */
+        handleCustomizerTabKeydown: function (event, direction) {
+            let self = this,
+                tabIds = Object.keys(self.customizerSidebarBuilder || {}),
+                currentIdx = tabIds.indexOf(self.customizerScreens.activeTab),
+                nextIdx = currentIdx;
+            if (tabIds.length === 0 || currentIdx === -1) return;
+            if (direction === 'right') {
+                nextIdx = (currentIdx + 1) % tabIds.length;
+            } else if (direction === 'left') {
+                nextIdx = (currentIdx - 1 + tabIds.length) % tabIds.length;
+            } else if (direction === 'home') {
+                nextIdx = 0;
+            } else if (direction === 'end') {
+                nextIdx = tabIds.length - 1;
+            }
+            if (nextIdx === currentIdx) return;
+            self.switchCustomizerTab(tabIds[nextIdx]);
+            self.$nextTick(function () {
+                let nextBtn = document.getElementById('sb-customizer-tab-' + tabIds[nextIdx]);
+                if (nextBtn) nextBtn.focus();
+            });
         },
         switchCustomizerSection: function (sectionId, section, isNested = false, isBackElements) {
             var self = this;
@@ -1734,6 +1890,87 @@ sbiBuilder = new Vue({
             self.customizerScreens.activeSectionData = self.customizerSidebarBuilder['customize'].sections.customize_posts;
             self.switchCustomizerSection('individual_elements', individual_elements, true, true);
             sbiBuilder.$forceUpdate();
+        },
+
+        /**
+         * Roving tabindex + arrow-key navigation for radiogroup-pattern
+         * controls (toggleset, togglebutton). Walks the rendered DOM so
+         * we honor v-show / aria-disabled visibility, moves focus to the
+         * target option, and auto-activates per the WAI-ARIA radio pattern.
+         *
+         * @param {KeyboardEvent} event   Keyboard event from the current radio.
+         * @param {Object}        control Control definition (id, options, ajaxAction).
+         * @param {String}        action  'prev' | 'next' | 'first' | 'last'.
+         * @since 6.0
+         */
+        onTogglesetArrowKey: function (event, control, action) {
+            let self = this;
+            let currentEl = event.currentTarget;
+            if (!currentEl) {
+                return;
+            }
+            let group = currentEl.closest('[role="radiogroup"]');
+            if (!group) {
+                return;
+            }
+            // Only options that are currently rendered (v-show keeps the
+            // node but sets display:none) and not aria-disabled.
+            let radios = Array.prototype.filter.call(
+                group.querySelectorAll('[role="radio"]'),
+                function (el) {
+                    if (el.getAttribute('aria-disabled') === 'true') {
+                        return false;
+                    }
+                    // v-show toggles inline `display: none`.
+                    return el.style.display !== 'none';
+                }
+            );
+            if (radios.length === 0) {
+                return;
+            }
+            let currentIndex = radios.indexOf(currentEl);
+            if (currentIndex === -1) {
+                currentIndex = 0;
+            }
+            let targetIndex;
+            switch (action) {
+                case 'prev':
+                    targetIndex = (currentIndex - 1 + radios.length) % radios.length;
+                    break;
+                case 'next':
+                    targetIndex = (currentIndex + 1) % radios.length;
+                    break;
+                case 'first':
+                    targetIndex = 0;
+                    break;
+                case 'last':
+                    targetIndex = radios.length - 1;
+                    break;
+                default:
+                    return;
+            }
+            let targetEl = radios[targetIndex];
+            if (!targetEl) {
+                return;
+            }
+            let targetValue = targetEl.getAttribute('data-toggle-value');
+            if (targetValue === null) {
+                // Fall back to mapping by visible position in control.options.
+                let visibleOptions = (control.options || []).filter(function (opt) {
+                    return opt.condition === undefined || self.checkControlCondition(opt.condition);
+                });
+                if (visibleOptions[targetIndex]) {
+                    targetValue = visibleOptions[targetIndex].value;
+                }
+            }
+            targetEl.focus();
+            if (targetValue !== null && targetValue !== undefined) {
+                // Per ARIA radio pattern: arrow keys auto-activate.
+                let opt = (control.options || []).find(function (o) { return String(o.value) === String(targetValue); }) || {};
+                let doProcess = opt.checkExtension !== undefined ? self.checkExtensionActive(opt.checkExtension) : true;
+                let ajaxAction = control.ajaxAction !== undefined ? control.ajaxAction : false;
+                self.changeSettingValue(control.id, opt.value !== undefined ? opt.value : targetValue, doProcess, ajaxAction);
+            }
         },
 
         changeSettingValue: function (settingID, value, doProcess = true, ajaxAction = false) {
@@ -2571,7 +2808,7 @@ sbiBuilder = new Vue({
          *
          * @since 4.0
          */
-        saveFeedSettings: function (leavePage = false) {
+        saveFeedSettings: function (leavePage = false, quiet = false) {
             var self = this,
                 sources = [],
                 updateFeedData = {
@@ -2588,10 +2825,20 @@ sbiBuilder = new Vue({
                     moderationlist: self.customizerFeedData.settings.moderationlist
                 };
             self.loadingBar = true;
+            // Reset then set so consecutive identical statuses still re-announce in SRs.
+            self.statusMessage = '';
+            self.$nextTick(function () {
+                self.statusMessage = self.genericText.saving;
+            });
             self.ajaxPost(updateFeedData, function (_ref) {
                 var data = _ref.data;
                 if (data && data.success === true) {
-                    self.processNotification('feedSaved');
+                    if (quiet) {
+                        self.loadingBar = false;
+                    } else {
+                        self.processNotification('feedSaved');
+                    }
+                    self.statusMessage = self.genericText.saved;
                     self.customizerFeedDataInitial = self.customizerFeedData;
                     if (leavePage === true) {
                         setTimeout(function () {
@@ -2600,6 +2847,8 @@ sbiBuilder = new Vue({
                     }
                 } else {
                     self.processNotification('feedSavedError');
+                    var errMsg = (data && data.message) ? data.message : 'unknown error';
+                    self.statusMessage = self.genericText.saveFailed + errMsg;
                 }
             });
             sbiBuilder.$forceUpdate();
@@ -2820,13 +3069,19 @@ sbiBuilder = new Vue({
             var self = this,
                 notification = self.genericText.notification[notificationType];
             self.loadingBar = false;
-            self.notificationElement = {
+            // A save answering late (manual or quiet, success or failure) must not replace the Embed shortcode notice.
+            if ((notificationType === 'feedSaved' || notificationType === 'feedSavedError') && self.embedNotice && self.embedNotice.shown === 'shown') {
+                return;
+            }
+            // Hide only this notice, so a later notice in the same slot keeps its own timer.
+            var el = {
                 type: notification.type,
                 text: notification.text,
                 shown: "shown"
             };
+            self.notificationElement = el;
             setTimeout(function () {
-                self.notificationElement.shown = "hidden";
+                el.shown = "hidden";
             }, 5000);
         },
 
@@ -3113,16 +3368,32 @@ sbiBuilder = new Vue({
 
             if (self.currentOnboardingWizardStep < self.onboardingWizardContent.steps.length) {
                 self.currentOnboardingWizardStep += 1;
+                if ( typeof window.sbiSmashUsageRecordEvent === 'function' ) {
+                    window.sbiSmashUsageRecordEvent( 'setup_wizard_step_completed' );
+                }
+                self.announceWizardStep();
+                self.$nextTick(function () {
+                    const heading = document.querySelector('.sb-onboarding-wizard-step-ctn:not([style*="display: none"]) .sb-onboarding-wizard-step-heading, .sb-onboarding-wizard-step-ctn:not([style*="display: none"]) h3, .sb-onboarding-wizard-step-ctn:not([style*="display: none"]) h4');
+                    if (heading) { heading.focus(); }
+                });
             }
         },
 
         //
         submitWizardData: function () {
-            const self = this,
-                wizardData = {
-                    action: 'sbi_feed_saver_manager_process_wizard',
-                    data: JSON.stringify(self.currentOnboardingWizardActiveSettings)
-                };
+            const self = this;
+
+            // SMASH-1245 — append onboarding consent entry only when user opted in (DOM checkbox; v-model removed).
+            // The PHP handler iterates values and dispatches by `type`; key name is irrelevant.
+            var sbConsentCheckbox = document.getElementById('sbc-consent-onboarding-checkbox');
+            if (sbConsentCheckbox && sbConsentCheckbox.checked) {
+                self.currentOnboardingWizardActiveSettings.consent = { type: 'consent', value: true };
+            }
+
+            const wizardData = {
+                action: 'sbi_feed_saver_manager_process_wizard',
+                data: JSON.stringify(self.currentOnboardingWizardActiveSettings)
+            };
 
             self.ajaxPost(wizardData, function (_ref) {
             });
@@ -3139,12 +3410,17 @@ sbiBuilder = new Vue({
                     self.onboardingSuccessMessagesDisplay.push(self.onboardingSuccessMessages.feedPlugins.replace('#', settingsKeys[stInd]));
                 } else if (st?.id === 'reviews') {
                     self.onboardingSuccessMessagesDisplay.push('Reviews Feed ' + self.genericText.installed);
+                } else if (st?.id === 'wpchat') {
+                    self.onboardingSuccessMessagesDisplay.push('WPChat ' + self.genericText.installed);
                 } else if (st?.type === 'install_plugins') {
                     self.onboardingSuccessMessagesDisplay.push('<span class="sb-onboarding-wizard-succes-name"> ' + st?.pluginName + '</span> ' + self.genericText.installed);
                 }
             })
             setTimeout(function () {
                 self.onboardingWizardDone = 'true';
+                if ( typeof window.sbiSmashUsageRecordEvent === 'function' ) {
+                    window.sbiSmashUsageRecordEvent( 'setup_wizard_completed' );
+                }
             }, 100)
             sbiBuilder.$forceUpdate();
         },
@@ -3158,7 +3434,53 @@ sbiBuilder = new Vue({
             const self = this;
             if (self.currentOnboardingWizardStep > 0) {
                 self.currentOnboardingWizardStep -= 1;
+                self.announceWizardStep();
+                self.$nextTick(function () {
+                    const heading = document.querySelector('.sb-onboarding-wizard-step-ctn:not([style*="display: none"]) .sb-onboarding-wizard-step-heading, .sb-onboarding-wizard-step-ctn:not([style*="display: none"]) h3, .sb-onboarding-wizard-step-ctn:not([style*="display: none"]) h4');
+                    if (heading) { heading.focus(); }
+                });
             }
+        },
+
+        /**
+         * Update the polite live-region announcement for the current
+         * onboarding wizard step. Index 0 is the pre-wizard welcome screen,
+         * so we count from step 1.
+         *
+         * @since 6.8
+         */
+        announceWizardStep: function () {
+            const self = this;
+            const steps = self.onboardingWizardContent && self.onboardingWizardContent.steps ? self.onboardingWizardContent.steps : [];
+            const total = Math.max(steps.length - 1, 0);
+            const current = self.currentOnboardingWizardStep;
+            if (current < 1 || total < 1) {
+                self.stepAnnouncement = '';
+                return;
+            }
+            const step = steps[current] || {};
+            const label = step.label || step.title || step.heading || '';
+            self.stepAnnouncement = 'Step ' + current + ' of ' + total + (label ? ': ' + label : '');
+        },
+
+        /**
+         * Build the per-item transition-delay style for the success list.
+         * Skips the staggered delay when the user prefers reduced motion so
+         * the success summary is announced and visible immediately for
+         * assistive tech and motion-sensitive users.
+         *
+         * @since 6.8
+         * @param {number|string} sId
+         * @returns {string}
+         */
+        successItemStyle: function (sId) {
+            const prefersReduced = typeof window !== 'undefined'
+                && window.matchMedia
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReduced) {
+                return 'transition-delay:0s;';
+            }
+            return 'transition-delay:' + (parseInt(sId) * .5) + 's;';
         },
 
         /**
@@ -3224,6 +3546,14 @@ sbiBuilder = new Vue({
 
         },
 
+        hasActiveInstallPlugins: function () {
+            const self = this,
+                pluginsList = self.onboardingWizardStepContent['install-plugins']?.pluginsList || [];
+            return pluginsList.some(function (plugin) {
+                return plugin?.uncheck !== true && self.currentOnboardingWizardActiveSettings[plugin?.data?.id] !== undefined;
+            });
+        },
+
         checkActiveOnboardingWizardSettings: function () {
             const self = this,
                 currentStepContentSteps = self.onboardingWizardContent.steps;
@@ -3245,14 +3575,33 @@ sbiBuilder = new Vue({
         },
 
         dismissOnboardingWizard: function () {
+            if ( typeof window.sbiSmashUsageRecordEvent === 'function' ) {
+                window.sbiSmashUsageRecordEvent( 'setup_wizard_abandoned' );
+            }
             const self = this,
                 dismissWizardData = {
                     action: 'sbi_feed_saver_manager_dismiss_wizard'
                 };
 
-            self.ajaxPost(dismissWizardData, function (_ref) {
-                window.location = self.builderUrl;
-            });
+            // SMASH-1245 — the success-page consent checkbox is shown AFTER
+            // submitWizardData has already fired, so an opt-in there is not
+            // captured by the wizard data path. Persist it through the
+            // dedicated consent endpoint before dismissing so the
+            // post-onboarding re-prompt modal doesn't fire on reload.
+            var doDismiss = function () {
+                self.ajaxPost(dismissWizardData, function (_ref) {
+                    window.location = self.builderUrl;
+                });
+            };
+
+            // SMASH-1245 — read consent from DOM (v-model removed); delegate to vanilla consent.js for the AJAX.
+            var sbConsentCheckbox = document.getElementById('sbc-consent-onboarding-checkbox');
+            if (sbConsentCheckbox && sbConsentCheckbox.checked && window.sbcConsent && typeof window.sbcConsent.saveChoice === 'function') {
+                // Dismiss either way — failure to save consent shouldn't trap the user in the wizard.
+                window.sbcConsent.saveChoice('accept').then(doDismiss, doDismiss);
+            } else {
+                doDismiss();
+            }
             sbiBuilder.$forceUpdate();
         },
 

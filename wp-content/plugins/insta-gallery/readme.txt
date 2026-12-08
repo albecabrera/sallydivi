@@ -4,10 +4,12 @@ Donate link: https://quadlayers.com/products/instagram-feed-gallery/
 Tags: Instagram, Instagram feed, Instagram gallery, Instagram Elementor, Instagram widget
 Requires at least: 4.7
 Requires PHP: 5.6
-Tested up to: 6.9
-Stable tag: 5.0.5
+Tested up to: 7.1
+Stable tag: 5.0.16
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
+WC requires at least: 4.0
+WC tested up to: 11.3.1
 
 Formerly known as "Instagram Feed", this is the best plugin for displaying Instagram feeds on WordPress. It also supports Instagram reels.
 
@@ -165,6 +167,60 @@ Instagram limits hashtag queries to 30 unique hashtags per 7 days for Profession
 Major update: Now includes native Elementor Instagram block/widget. Show likes, comments and descriptions in modal are now free features. Display user profile in Instagram item modal has been fixed.
 
 == Changelog ==
+
+= 5.0.16 =
+* WooCommerce 11.3.1 compatibility
+
+= 5.0.15 =
+* fix: security, the feed modal shows the Instagram captions as text and the feed endpoints serve them without HTML tags (CVE-2026-107628)
+* fix: security, the feed profile only links http(s) URLs
+* fix: security, the block and Elementor feeds of posts by contributors and authors are not signed for the feed endpoints
+* fix: captions with HTML tags no longer end with "..." when they are not cut
+
+= 5.0.14 =
+* fix: security, the public feed endpoints only serve the account, source and hashtag of a feed the site renders (CVE-2026-114705). Purge the page cache after updating.
+
+= 5.0.13 =
+* fix: automatic renewal of Business (Facebook Login) tokens, now migrated to non expiring Page tokens
+* fix: accounts blocked after 3 failed renewals are checked again
+* fix: token checks run daily, so the reminders are no longer skipped or late
+* fix: token emails are sent once per stage (14 and 3 days before, and when the feed stops), name the site and the account and include a reconnect link
+* fix: no more "renewed" emails and no false "expired" emails
+* fix: alert emails no longer block the cron with retries
+
+= 5.0.12 =
+* fix: token renewal is blocked after 3 failed attempts
+* fix: fatal error when the token check runs for a deleted account
+* fix: a response that doesn't extend the token is no longer reported as renewed
+* fix: no more expiration emails right after connecting an account
+* fix: the token check is rescheduled when an account is reconnected
+* fix: "connection lost" email when the account has no token
+* fix: email dates use the site timezone
+* refactor: account connection and token renewal moved to dedicated services
+* fix: Instagram Feed block styles and layouts in the block editor (iframe)
+
+= 5.0.11 =
+* fix: reels and posts with copyrighted audio show their thumbnail in the modal instead of a lock icon
+* fix: stories with copyrighted audio are displayed instead of returning 404
+* fix: update bundled Swiper to 14.3.0 (CVE-2026-27212)
+
+= 5.0.10 =
+* fix: declare WooCommerce HPOS compatibility
+
+= 5.0.9 =
+* WooCommerce 11.1 compatibility
+
+= 5.0.8 =
+* fix: WordPress compatibility
+
+= 5.0.7 =
+* Fix: OAuth reconnection now resets the renew-attempts counter and recalculates the token expiration date, recovering accounts stuck in a permanent renewal-blocked state
+* Fix: Cron token renewal now sanitizes obfuscated tokens before persisting them
+* Fix: Token expiration timestamps are computed in UTC to avoid timezone drift
+* Fix: Account lookups no longer trigger renewal side effects that could push the attempts counter past the threshold
+
+= 5.0.6 =
+* WordPress 7.0 compatibility
 
 = 5.0.5 =
 * Fix: textdomain php error
