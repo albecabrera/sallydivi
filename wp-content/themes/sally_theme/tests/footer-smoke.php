@@ -34,7 +34,9 @@ $menu_args = array();
 add_filter(
 	'wp_nav_menu_args',
 	function ( $args ) use ( &$menu_args ) {
-		$menu_args = $args;
+		if ( 'footer' === ( $args['theme_location'] ?? '' ) ) {
+			$menu_args = $args;
+		}
 		return $args;
 	}
 );
@@ -47,13 +49,20 @@ sally_theme_footer_test_assert( false !== strpos( $footer, esc_html( get_bloginf
 sally_theme_footer_test_assert( false !== strpos( $footer, 'wp_footer' ) || did_action( 'wp_footer' ), 'wp_footer hook must remain in the footer.' );
 sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-navigation' ), 'Footer navigation must remain visible independently of the collapsed header menu.' );
 sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-branding' ), 'Footer branding wrapper is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-profile' ), 'Divi-style logo/social profile card is missing.' );
 sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-social' ), 'Footer social links wrapper is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'aria-label="Instagram"' ), 'Instagram icon link needs an accessible label.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'aria-label="Facebook"' ), 'Facebook icon link needs an accessible label.' );
 sally_theme_footer_test_assert( false !== strpos( $footer, 'instagram.com/sally_bolinger' ), 'Verified Instagram link is missing.' );
 sally_theme_footer_test_assert( false !== strpos( $footer, 'facebook.com/share' ), 'Verified Facebook link is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-meta' ), 'Footer legal/copyright row is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-legal-navigation' ), 'Footer legal links are missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'Impressum' ) && false !== strpos( $footer, 'Datenschutz' ), 'Published legal pages must appear in the footer.' );
 sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-copyright' ), 'Footer copyright is missing.' );
 sally_theme_footer_test_assert( false !== strpos( $footer, 'newsletter-cta' ), 'Newsletter CTA is missing.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'über 100.000 Interessierte sind schon dabei' ), 'Newsletter copy must retain the Divi footer audience line.' );
 sally_theme_footer_test_assert( false !== strpos( $footer, 'Newsletter-Ziel ist nicht konfiguriert' ), 'Newsletter CTA must explain the missing destination in German.' );
-sally_theme_footer_test_assert( false !== strpos( $footer, 'page-item' ), 'Unassigned footer menu should fall back to published pages.' );
+sally_theme_footer_test_assert( false !== strpos( $footer, 'footer-page-list' ), 'Unassigned footer menu should render a source-like primary-menu fallback or published-page fallback.' );
 sally_theme_footer_test_assert( isset( $menu_args['fallback_cb'] ) && 'sally_theme_footer_menu_fallback' === $menu_args['fallback_cb'], 'Assigned footer menus must retain a dedicated fallback callback.' );
 sally_theme_footer_test_assert( false === strpos( $footer, '<form' ), 'Newsletter placeholder must not submit data.' );
 

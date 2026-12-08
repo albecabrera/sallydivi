@@ -123,8 +123,8 @@ function sally_theme_customize_register( $wp_customize ) {
 		'sally_theme_footer_instagram' => array( 'Instagram URL', 'https://www.instagram.com/sally_bolinger/' ),
 		'sally_theme_footer_facebook'  => array( 'Facebook URL', 'https://www.facebook.com/share/1bAvHwHrnE/?mibextid=wwXIfr' ),
 		'sally_theme_footer_copyright' => array( 'Copyright text', '© Copyright [year]' ),
-		'sally_theme_newsletter_heading' => array( 'Newsletter heading', 'Werde Teil unserer Community und bleib immer auf dem Laufenden.' ),
-		'sally_theme_newsletter_body' => array( 'Newsletter description', 'Gib deine E-Mail-Adresse ein und werde Teil unserer Community.' ),
+		'sally_theme_newsletter_heading' => array( 'Newsletter heading', '"Werde Teil unserer Community und bleib immer auf dem Laufenden.“' ),
+		'sally_theme_newsletter_body' => array( 'Newsletter description', 'Gib deine E-Mail-Adresse ein und werde Teil unserer Community – über 100.000 Interessierte sind schon dabei' ),
 		'sally_theme_newsletter_button' => array( 'Newsletter button label', 'Newsletter abonnieren' ),
 	);
 	foreach ( $fields as $id => $field ) {

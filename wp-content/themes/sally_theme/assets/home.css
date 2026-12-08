@@ -162,69 +162,7 @@ body.page-home .sally-home-slider > .sally-home-slide[hidden] { display: none !i
 body.page-home .sally-home-slider-controls { display: flex; justify-content: center; gap: 1rem; margin: 1rem; }
 body.page-home .sally-home-slider-controls button { border: 1px solid currentColor; border-radius: .35rem; background: transparent; padding: .6rem 1rem; }
 
-/* Match the current Home reference footer without changing its disabled newsletter semantics. */
-body.page-home .site-footer {
-	background: #fff;
-	border-top: 0;
-	color: #171717;
-	display: flex;
-	flex-direction: column;
-	font-size: 13px;
-	padding: 58px max(var(--sally-home-gutter), calc((100vw - var(--sally-home-width)) / 2)) 34px;
-}
-body.page-home .site-footer .footer-branding { order: 1; margin: 0 auto 22px; }
-body.page-home .site-footer .footer-branding p { margin: 0; }
-body.page-home .site-footer .newsletter-cta {
-	background: transparent;
-	border-radius: 0;
-	color: #171717;
-	margin: 0 auto 30px;
-	max-width: 760px;
-	order: 2;
-	padding: 0;
-	text-align: center;
-}
-body.page-home .site-footer .newsletter-cta h2 { font-size: 20px; line-height: 1.25; margin: 0 0 14px; }
-body.page-home .site-footer .newsletter-cta p { font-size: 13px; line-height: 1.45; margin: 0 0 12px; }
-body.page-home .site-footer .newsletter-cta .newsletter-warning { font-size: 12px; }
-body.page-home .site-footer .newsletter-button-placeholder {
-	background: #c4a2a7;
-	border: 0;
-	border-radius: 999px;
-	color: #fff;
-	display: inline-block;
-	font-size: 12px;
-	padding: 9px 18px;
-}
-body.page-home .site-footer .footer-social {
-	background: #fff;
-	border: 1px solid #e7dfe1;
-	box-sizing: border-box;
-	gap: 16px;
-	margin: 0 auto 28px;
-	max-width: 190px;
-	order: 3;
-	padding: 28px 24px;
-	width: 100%;
-}
-body.page-home .site-footer .footer-social a { align-items: center; background: #050505; border-radius: 50%; color: #fff; display: inline-flex; font-size: 0; height: 36px; justify-content: center; overflow: hidden; padding: 0; position: relative; text-indent: 100%; white-space: nowrap; width: 36px; }
-body.page-home .site-footer .footer-social a::before { color: #fff; font-size: 20px; line-height: 1; position: absolute; text-indent: 0; }
-body.page-home .site-footer .footer-social a[href*="instagram"]::before { content: "◎"; }
-body.page-home .site-footer .footer-social a[href*="facebook"]::before { content: "f"; font-family: Arial, sans-serif; font-size: 22px; font-weight: 700; }
-body.page-home .site-footer .footer-navigation {
-	border-bottom: 1px solid #e7dfe1;
-	border-top: 1px solid #e7dfe1;
-	margin: 0 auto 20px;
-	max-width: var(--sally-home-width);
-	order: 4;
-	padding: 15px 0;
-	width: 100%;
-}
-body.page-home .site-footer .footer-navigation ul { gap: 8px 18px; margin: 0; }
-body.page-home .site-footer .footer-navigation a,
-body.page-home .site-footer .footer-copyright { color: #171717; font-size: 11px; }
-body.page-home .site-footer .footer-widgets { display: block; }
-body.page-home .site-footer .footer-copyright { margin: 0; order: 5; text-align: center; }
+
 
 @media (max-width: 767px) {
 	body.page-home .sally-home-slide { align-items: flex-start; display: flex; flex-direction: column; margin-top: -43px; min-height: 0; padding: 50px 24px 73px; }
@@ -263,9 +201,4 @@ body.page-home .site-footer .footer-copyright { margin: 0; order: 5; text-align:
 	body.page-home .sally-home-instagram-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 	body.page-home .sally-home-instagram-card { height: auto; min-height: 0; }
 	body.page-home .sally-home-instagram-card-link .wp-block-button__link { min-height: 0; }
-	body.page-home .site-footer { font-size: 11px; padding: 42px 16px 24px; }
-	body.page-home .site-footer .newsletter-cta { margin-bottom: 26px; }
-	body.page-home .site-footer .newsletter-cta h2 { font-size: 17px; }
-	body.page-home .site-footer .newsletter-cta p { font-size: 11px; }
-	body.page-home .site-footer .footer-navigation ul { gap: 7px 12px; }
 }
