@@ -304,4 +304,67 @@ function sally_theme_prepare_content_images( $content ) {
 
 	return $processor->get_updated_html();
 }
+/**
+ * Render legacy Divi 5 page content without changing the stored post.
+ *
+ * Divi registers its block types from the Divi theme. Once this standalone
+ * theme is active, those blocks otherwise render as empty content. The
+ * existing converters are deliberately read-only; unsupported modules are
+ * omitted and reported by their conversion helpers rather than executed.
+ *
+ * @param string $content Stored post content.
+ * @return string Rendered content.
+ */
+function sally_theme_render_legacy_divi_content( $content ) {
+	if ( is_admin() || ! is_singular() || ! is_string( $content ) ) {
+		return $content;
+	}
+
+	// WordPress may run do_blocks() before this filter, which strips unknown
+	// Divi blocks before the theme gets the chance to convert them. Recover the
+	// untouched post content in that case.
+	$source_content = $content;
+	if ( false === strpos( $source_content, 'wp:divi/' ) ) {
+		$raw_content = get_post_field( 'post_content', get_the_ID() );
+		if ( is_string( $raw_content ) && false !== strpos( $raw_content, 'wp:divi/' ) ) {
+			$source_content = $raw_content;
+		} else {
+			return $content;
+		}
+	}
+
+	if ( ! defined( 'SALLY_SERVICES_TEST' ) ) {
+		define( 'SALLY_SERVICES_TEST', true );
+	}
+	if ( ! defined( 'SALLY_DIVI_PAGE_DRAFT_TEST' ) ) {
+		define( 'SALLY_DIVI_PAGE_DRAFT_TEST', true );
+	}
+	if ( ! defined( 'SALLY_SIMPLE_CONTACT_TEST' ) ) {
+		define( 'SALLY_SIMPLE_CONTACT_TEST', true );
+	}
+
+	require_once get_template_directory() . '/tools/migrate-services.php';
+	require_once get_template_directory() . '/tools/about-components.php';
+	require_once get_template_directory() . '/tools/home-components.php';
+
+	$blocks  = parse_blocks( $source_content );
+	$warnings = array();
+	$errors  = array();
+	$slug    = (string) get_post_field( 'post_name', get_the_ID() );
+
+	if ( 'home' === $slug ) {
+		$converted = sally_home_convert( $blocks, $warnings, $errors );
+	} elseif ( 'ueber-uns' === $slug ) {
+		$converted = sally_about_convert( $blocks, $warnings, $errors, 'content', true );
+	} else {
+		$converted = sally_services_draft_convert( $blocks, $warnings );
+	}
+
+	if ( is_wp_error( $converted ) || ! is_array( $converted ) || empty( $converted ) ) {
+		return $content;
+	}
+
+	return do_blocks( serialize_blocks( $converted ) );
+}
+add_filter( 'the_content', 'sally_theme_render_legacy_divi_content', 9 );
 add_filter( 'the_content', 'sally_theme_prepare_content_images', 11 );

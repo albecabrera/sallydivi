@@ -1,30 +1,34 @@
-# Translation of Plugins - Post SMTP – Complete Email Deliverability and SMTP Solution with Email Logs, Alerts, Backup SMTP &amp; Mobile App - Stable (latest release) in German
-# This file is distributed under the same license as the Plugins - Post SMTP – Complete Email Deliverability and SMTP Solution with Email Logs, Alerts, Backup SMTP &amp; Mobile App - Stable (latest release) package.
+# Translation of Plugins - Post SMTP – Complete Email Delivery and SMTP Solution with Email Logs, Alerts, Backup SMTP &amp; Mobile App - Stable (latest release) in German
+# This file is distributed under the same license as the Plugins - Post SMTP – Complete Email Delivery and SMTP Solution with Email Logs, Alerts, Backup SMTP &amp; Mobile App - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-03-18 20:36:27+0000\n"
+"PO-Revision-Date: 2026-04-26 16:54:48+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: GlotPress/4.0.3\n"
+"X-Generator: GlotPress/4.1.0\n"
 "Language: de\n"
-"Project-Id-Version: Plugins - Post SMTP – Complete Email Deliverability and SMTP Solution with Email Logs, Alerts, Backup SMTP &amp; Mobile App - Stable (latest release)\n"
+"Project-Id-Version: Plugins - Post SMTP – Complete Email Delivery and SMTP Solution with Email Logs, Alerts, Backup SMTP &amp; Mobile App - Stable (latest release)\n"
 
-#: Postman/Wizard/NewWizard.php:559 Postman/Wizard/NewWizard.php:564
+#: Postman/Wizard/NewWizard.php:1272 Postman/Wizard/NewWizard.php:1282
+msgid " in your Mailgun account."
+msgstr " in deinem Mailgun Konto."
+
+#: Postman/Wizard/NewWizard.php:594 Postman/Wizard/NewWizard.php:599
 msgid "Back"
 msgstr "Zurück"
 
 #: Postman/Postman-Mail/PostmanSendGridTransport.php:195
-#: Postman/Wizard/NewWizard.php:1162
+#: Postman/Wizard/NewWizard.php:1214
 msgid "Region"
 msgstr "Region"
 
-#: Postman/Wizard/NewWizard.php:560
+#: Postman/Wizard/NewWizard.php:595
 msgid "Save and Continue"
 msgstr "Speichern und fortfahren"
 
-#: Postman/Wizard/NewWizard.php:361
+#: Postman/Wizard/NewWizard.php:365
 msgid "Continue"
 msgstr "Fortfahren"
 
@@ -68,19 +72,15 @@ msgstr "Woche"
 msgid "Month"
 msgstr "Monat"
 
-#: Postman/Dashboard/includes/i18n.php:260
-msgid "Book Now"
-msgstr "Jetzt buchen"
-
-#: Postman/Dashboard/includes/i18n.php:268
+#: Postman/Dashboard/includes/i18n.php:318
 msgid "Reset plugin"
 msgstr "Plugin zurücksetzen"
 
-#: Postman/Dashboard/includes/i18n.php:263
+#: Postman/Dashboard/includes/i18n.php:313
 msgid "Send test email"
 msgstr "Test-E-Mail senden"
 
-#: Postman/Dashboard/includes/i18n.php:254
+#: Postman/Dashboard/includes/i18n.php:292
 msgid "Notification"
 msgstr "Benachrichtigung"
 
@@ -96,12 +96,12 @@ msgstr "SMTP2GO"
 msgid "Webhook URL"
 msgstr "Webhook-URL"
 
-#: Postman/Dashboard/includes/i18n.php:266
+#: Postman/Dashboard/includes/i18n.php:316
 msgid "Connectivity test"
 msgstr "Verbindungstest"
 
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:373
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:424
+#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:514
+#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:565
 msgid "Deactivated"
 msgstr "Deaktiviert"
 
@@ -109,7 +109,7 @@ msgstr "Deaktiviert"
 msgid "Send a test email"
 msgstr "Test-E-Mail senden"
 
-#: Postman/Dashboard/includes/i18n.php:241
+#: Postman/Dashboard/includes/i18n.php:243
 msgid ""
 "SMS \n"
 " Notification"
@@ -117,7 +117,7 @@ msgstr ""
 "SMS- \n"
 " Benachrichtigung"
 
-#: Postman/Dashboard/includes/i18n.php:243
+#: Postman/Dashboard/includes/i18n.php:245
 msgid ""
 "Microsoft 365 / \n"
 " Office 365"
@@ -129,7 +129,7 @@ msgstr ""
 msgid "Subject"
 msgstr "Betreff"
 
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:257
+#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:370
 msgid "Office / Microsoft 365"
 msgstr "Office / Microsoft 365"
 
@@ -174,15 +174,15 @@ msgstr "Erfolgreiche E-Mails"
 msgid "Total Emails"
 msgstr "E-Mails insgesamt"
 
-#: Postman/Dashboard/includes/i18n.php:267
+#: Postman/Dashboard/includes/i18n.php:317
 msgid "Diagnostic test"
 msgstr "Diagnose-Test"
 
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:442
+#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:583
 msgid "Back to dashboard"
 msgstr "Zurück zum Dashboard"
 
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:393
+#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:534
 msgid "Bonus Extensions"
 msgstr "Bonus-Erweiterungen"
 
@@ -199,7 +199,7 @@ msgid "Sent to"
 msgstr "Gesendet an"
 
 #: Postman/Postman-Send-Test-Email/PostmanSendTestEmailController.php:201
-#: Postman/Wizard/NewWizard.php:402
+#: Postman/Wizard/NewWizard.php:437
 msgid "Recipient Email Address"
 msgstr "Empfänger-E-Mail-Adresse"
 
@@ -216,7 +216,8 @@ msgstr "Anzeigen"
 msgid "View All"
 msgstr "Alle anzeigen"
 
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:262
+#: Postman/Dashboard/includes/i18n.php:256
+#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:375
 #: Postman/PostmanViewController.php:441
 msgid "Amazon SES"
 msgstr "Amazon SES"
@@ -225,7 +226,7 @@ msgstr "Amazon SES"
 msgid "Twilio"
 msgstr "Twilio"
 
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:135
+#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:137
 msgid "LEARN MORE"
 msgstr "MEHR ERFAHREN"
 
@@ -237,20 +238,20 @@ msgstr "Hier lesen"
 msgid "Microsoft 365/ Office 365"
 msgstr "Microsoft 365 / Office 365"
 
-#: Postman/Wizard/NewWizard.php:628
+#: Postman/Wizard/NewWizard.php:663
 msgid "of your site to get more information about this failure."
 msgstr "deiner Website, um mehr Informationen über diesen Fehler zu erhalten."
 
-#: Postman/Wizard/NewWizard.php:627
+#: Postman/Wizard/NewWizard.php:662
 msgid "connectivity test"
 msgstr "Verbindungstest"
 
-#: Postman/Wizard/NewWizard.php:625
+#: Postman/Wizard/NewWizard.php:660
 msgid "Take the"
 msgstr "Mache den"
 
-#: Postman/Dashboard/includes/i18n.php:249
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:245
+#: Postman/Dashboard/includes/i18n.php:287
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:235
 msgid "Connections"
 msgstr "Verbindungen"
 
@@ -314,32 +315,32 @@ msgstr "E-Mail-Zustandsbericht"
 msgid "Secret Key can not be empty"
 msgstr "Der geheime Schlüssel darf nicht leer sein"
 
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:190
+#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:192
 msgid "Pro Bundle"
 msgstr "Pro-Paket"
 
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:189
+#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:191
 msgid "Get"
 msgstr "Hole"
 
-#: Postman/Wizard/NewWizard.php:1799
+#: Postman/Wizard/NewWizard.php:1939
 msgid "Japan (JP)"
 msgstr "Japan (JP)"
 
-#: Postman/Wizard/NewWizard.php:1798
+#: Postman/Wizard/NewWizard.php:1938
 msgid "Australia (AU)"
 msgstr "Australien (AU)"
 
-#: Postman/Wizard/NewWizard.php:1797
+#: Postman/Wizard/NewWizard.php:1937
 msgid "China (CN)"
 msgstr "China (CN)"
 
-#: Postman/Wizard/NewWizard.php:1796
+#: Postman/Wizard/NewWizard.php:1936
 msgid "India (IN)"
 msgstr "Indien (IN)"
 
 #: Postman/Postman-Mail/PostmanSendGridTransport.php:228
-#: Postman/Wizard/NewWizard.php:1165 Postman/Wizard/NewWizard.php:1795
+#: Postman/Wizard/NewWizard.php:1217 Postman/Wizard/NewWizard.php:1935
 msgid "Europe (EU)"
 msgstr "Europa (EU)"
 
@@ -347,7 +348,7 @@ msgstr "Europa (EU)"
 msgid "SendGrid"
 msgstr "SendGrid"
 
-#: Postman/Wizard/NewWizard.php:576
+#: Postman/Wizard/NewWizard.php:611
 msgid "and"
 msgstr "und"
 
@@ -359,87 +360,83 @@ msgstr "Brevo"
 msgid "Mailjet"
 msgstr "Mailjet"
 
-#: Postman/Wizard/NewWizard.php:617
+#: Postman/Wizard/NewWizard.php:652
 msgid "Please enter recipient email address."
 msgstr "Bitte gib eine Empfänger-E-Mail-Adresse ein."
 
-#: Postman/Wizard/NewWizard.php:894
+#: Postman/Wizard/NewWizard.php:935
 msgid "Please enter Password."
 msgstr "Bitte das Passwort eingeben"
 
-#: Postman/Wizard/NewWizard.php:887
+#: Postman/Wizard/NewWizard.php:928
 msgid "Please enter Username."
 msgstr "Bitte Benutzernamen eingeben."
 
-#: Postman/Wizard/NewWizard.php:1061 Postman/Wizard/NewWizard.php:1085
-#: Postman/Wizard/NewWizard.php:1101 Postman/Wizard/NewWizard.php:1123
-#: Postman/Wizard/NewWizard.php:1156 Postman/Wizard/NewWizard.php:1190
-#: Postman/Wizard/NewWizard.php:1219 Postman/Wizard/NewWizard.php:1272
-#: Postman/Wizard/NewWizard.php:1330 Postman/Wizard/NewWizard.php:1356
-#: Postman/Wizard/NewWizard.php:1385 Postman/Wizard/NewWizard.php:1415
-#: Postman/Wizard/NewWizard.php:1446 Postman/Wizard/NewWizard.php:1483
-#: Postman/Wizard/NewWizard.php:1871
+#: Postman/Wizard/NewWizard.php:1104 Postman/Wizard/NewWizard.php:1128
+#: Postman/Wizard/NewWizard.php:1149 Postman/Wizard/NewWizard.php:1175
+#: Postman/Wizard/NewWizard.php:1208 Postman/Wizard/NewWizard.php:1242
+#: Postman/Wizard/NewWizard.php:1271 Postman/Wizard/NewWizard.php:1324
+#: Postman/Wizard/NewWizard.php:1382 Postman/Wizard/NewWizard.php:1448
+#: Postman/Wizard/NewWizard.php:1492 Postman/Wizard/NewWizard.php:1525
+#: Postman/Wizard/NewWizard.php:1555 Postman/Wizard/NewWizard.php:1586
+#: Postman/Wizard/NewWizard.php:1623 Postman/Wizard/NewWizard.php:2011
 msgid "Please enter API Key."
 msgstr "Bitte gebe den API-Schlüssel ein."
 
-#: Postman/Wizard/NewWizard.php:1036 Postman/Wizard/NewWizard.php:1769
-#: Postman/Wizard/NewWizard.php:1852
+#: Postman/Wizard/NewWizard.php:1077 Postman/Wizard/NewWizard.php:1909
+#: Postman/Wizard/NewWizard.php:1992
 msgid "Authorization (Required)"
 msgstr "Autorisierung (erforderlich)"
 
-#: Postman/Wizard/NewWizard.php:1731
+#: Postman/Wizard/NewWizard.php:1871
 msgid "Redirect URI"
 msgstr "Weiterleitungs-URI"
 
-#: Postman/Wizard/NewWizard.php:175 Postman/Wizard/NewWizard.php:618
+#: Postman/Wizard/NewWizard.php:177 Postman/Wizard/NewWizard.php:653
 msgid "Finish"
 msgstr "Fertigstellen"
 
-#: Postman/Wizard/NewWizard.php:416
+#: Postman/Wizard/NewWizard.php:451
 msgid "Share Your Feedback"
 msgstr "Teile uns dein Feedback mit"
 
-#: Postman/Wizard/NewWizard.php:744
-msgid "From Name"
-msgstr "Name des Absenders"
-
-#: Postman/Wizard/NewWizard.php:731
+#: Postman/Wizard/NewWizard.php:766
 msgid "Please enter From Name."
 msgstr "Bitte gib einen Absender-Namen ein."
 
-#: Postman/Wizard/NewWizard.php:1794
+#: Postman/Wizard/NewWizard.php:1934
 msgid "United States (US)"
 msgstr "Vereinigte Staaten (US)"
 
-#: Postman/Wizard/NewWizard.php:868
+#: Postman/Wizard/NewWizard.php:909
 msgid "SMTP documentation"
 msgstr "SMTP-Dokumentation"
 
-#: Postman/Wizard/NewWizard.php:880
+#: Postman/Wizard/NewWizard.php:921
 msgid "Please enter Port."
 msgstr "Bitte Port eingeben."
 
-#: Postman/Wizard/NewWizard.php:873
+#: Postman/Wizard/NewWizard.php:914
 msgid "Please enter Host Name."
 msgstr "Bitte Host-Namen eingeben."
 
-#: Postman/Wizard/NewWizard.php:987 Postman/Wizard/NewWizard.php:1827
+#: Postman/Wizard/NewWizard.php:1028 Postman/Wizard/NewWizard.php:1967
 msgid "Please enter Client ID."
 msgstr "Bitte Client-ID eingeben."
 
-#: Postman/Wizard/NewWizard.php:1836
+#: Postman/Wizard/NewWizard.php:1976
 msgid "Zoho API credentials"
 msgstr "Zoho-API-Zugangsdaten"
 
-#: Postman/Wizard/NewWizard.php:1555
+#: Postman/Wizard/NewWizard.php:1695
 msgid "Please enter SES Region"
 msgstr "Bitte gib die SES-Region ein"
 
-#: Postman/Wizard/NewWizard.php:615 Postman/Wizard/NewWizard.php:711
+#: Postman/Wizard/NewWizard.php:650 Postman/Wizard/NewWizard.php:746
 msgid "Please enter From Email."
 msgstr "Bitte Absender-E-Mail-Adresse eintragen."
 
-#: Postman/Wizard/NewWizard.php:565
+#: Postman/Wizard/NewWizard.php:600
 msgid "I'll send a test email later."
 msgstr "Test-E-Mail später absenden"
 
@@ -449,75 +446,79 @@ msgstr "Test-E-Mail später absenden"
 msgid "Secret Key"
 msgstr "Geheimer Schlüssel"
 
-#: Postman/Wizard/NewWizard.php:569
+#: Postman/Wizard/NewWizard.php:604
 msgid "Great you are all done!"
 msgstr "Sehr gut, alles erledigt!"
 
-#: Postman/Wizard/NewWizard.php:616
+#: Postman/Wizard/NewWizard.php:651
 msgid "Please try again, something went wrong."
 msgstr "Bitte erneut versuchen, etwas ist schiefgelaufen."
 
-#: Postman/Wizard/NewWizard.php:993 Postman/Wizard/NewWizard.php:1834
+#: Postman/Wizard/NewWizard.php:1034 Postman/Wizard/NewWizard.php:1974
 msgid "Please enter Client Secret."
 msgstr "Bitte Client-Sicherheitsschlüssel eingeben."
 
-#: Postman/Wizard/NewWizard.php:1536
+#: Postman/Wizard/NewWizard.php:1676
 msgid "Please enter Access Key ID"
 msgstr "Bitte Zugangsschlüssel-ID eingeben"
 
-#: Postman/Wizard/NewWizard.php:1452 Postman/Wizard/NewWizard.php:1503
+#: Postman/Wizard/NewWizard.php:1592 Postman/Wizard/NewWizard.php:1643
 msgid "Please enter Secret Key."
 msgstr "Bitte gib deinen Sicherheitsschlüssel ein."
 
-#: Postman/Wizard/NewWizard.php:1853
+#: Postman/Wizard/NewWizard.php:1993
 msgid "Before continuing, you'll need to allow this plugin to send emails using Zoho."
 msgstr "Bevor du fortfahren kannst, musst du diesem Plugin erlauben, E-Mails mit Zoho zu versenden."
 
-#: Postman/Wizard/NewWizard.php:1745
+#: Postman/Wizard/NewWizard.php:1885
 msgid "Before continuing, you'll need to allow this plugin to send emails using your Office 365 account."
 msgstr "Bevor du fortfahren kannst, musst du diesem Plugin erlauben, E-Mails mit deinem Office-365-Konto zu versenden."
 
-#: Postman/Wizard/NewWizard.php:1228
+#: Postman/Wizard/NewWizard.php:1280
 msgid "Please Domain Name."
 msgstr "Bitte Domainnamen eingeben."
 
-#: Postman/Wizard/NewWizard.php:595
+#: Postman/Wizard/NewWizard.php:630
 msgid "Switch to settings section"
 msgstr "Zum Einstellungen-Abschnitt wechseln"
 
-#: Postman/Wizard/NewWizard.php:614
+#: Postman/Wizard/NewWizard.php:649
 msgid "Select a socket type to continue."
 msgstr "Wähle einen Socket-Typ zum Fortfahren."
 
-#: Postman/Wizard/NewWizard.php:577
+#: Postman/Wizard/NewWizard.php:612
 msgid "Fallback SMTP"
 msgstr "Fallback-SMTP"
 
-#: Postman/Wizard/NewWizard.php:425
+#: Postman/Wizard/NewWizard.php:460
 msgid "Leave a review here."
 msgstr "Schreibe hier eine Bewertung."
 
-#: Postman/Wizard/NewWizard.php:423
+#: Postman/Wizard/NewWizard.php:458
 msgid "We value your opinion on your experience with Post SMTP and would appreciate your feedback. "
 msgstr "Wir schätzen deine Meinung zu deinen Erfahrungen mit Post SMTP und würden uns über dein Feedback freuen. "
 
-#: Postman/Wizard/NewWizard.php:584
+#: Postman/Wizard/NewWizard.php:619
 msgid "Skip to dashboard"
 msgstr "Überspringen und zum Dashboard"
 
-#: Postman/Wizard/NewWizard.php:574
+#: Postman/Wizard/NewWizard.php:609
 msgid "Visit settings to setup"
 msgstr "Besuche die Einstellungen zur Einrichtung von"
 
-#: Postman/Wizard/NewWizard.php:578
+#: Postman/Wizard/NewWizard.php:613
 msgid "options."
 msgstr "Optionen."
 
-#: Postman/Wizard/NewWizard.php:594
+#: Postman/Wizard/NewWizard.php:629
 msgid "Go back to dashboard"
 msgstr "Zurück zum Dashboard"
 
-#: Postman/Mobile/mobile.php:273
+#: Postman/Wizard/NewWizard.php:779
+msgid "From Name"
+msgstr "Absendername"
+
+#: Postman/Mobile/mobile.php:311
 msgid "Your server does not have GD Library Installed/ Enabled, talk to your host provider to enable to enjoy Post SMTP Mobile Application"
 msgstr "Auf deinem Server ist die GD-Bibliothek nicht installiert/aktiviert. Wende dich an deinen Host-Anbieter, um die Nutzung der Post-SMTP-Mobilanwendung zu ermöglichen"
 
@@ -525,11 +526,11 @@ msgstr "Auf deinem Server ist die GD-Bibliothek nicht installiert/aktiviert. Wen
 msgid "New"
 msgstr "Neu"
 
-#: Postman/Mobile/mobile.php:230
+#: Postman/Mobile/mobile.php:259
 msgid "Regenerate QR Code"
 msgstr "QR-Code erneut generieren"
 
-#: Postman/Mobile/mobile.php:250
+#: Postman/Mobile/mobile.php:288
 msgid "Send failed email notification"
 msgstr "Benachrichtigung über fehlgeschlagene E-Mails senden"
 
@@ -549,11 +550,11 @@ msgstr "Erstelle ein Konto unter <a href=\"%1$s\" target=\"_blank\">%2$s</a> (eh
 msgid "Great! You have successfully migrated to new logs."
 msgstr "Sehr gut! Die Migration zu den neuen Protokollen ist erfolgreich abgeschlossen."
 
-#: Postman/PostmanEmailLogs.php:541
+#: Postman/PostmanEmailLogs.php:625
 msgid "Logs deleted successfully"
 msgstr "Logs erfolgreich gelöscht"
 
-#: Postman/PostmanEmailLogs.php:550
+#: Postman/PostmanEmailLogs.php:634
 msgid "Error deleting logs"
 msgstr "Fehler beim Löschen der Logfiles"
 
@@ -563,7 +564,7 @@ msgid "Post SMTP is migrating logs to new system."
 msgstr "Post SMTP migriert die Protokolle in das neue System."
 
 #: Postman/Dashboard/includes/rest-api/v1/class-psd-rest-api.php:273
-#: Postman/PostmanEmailLogs.php:868
+#: Postman/PostmanEmailLogs.php:952
 msgid "Error Resending Email"
 msgstr "Fehler beim erneuten Senden der E-Mail"
 
@@ -579,16 +580,16 @@ msgstr "Aktiviere diese Option nur, wenn die Kopfzeile oder der Text der E-Mail 
 msgid "Broken Email Fix"
 msgstr "Fehlerhafte E-Mail beheben"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:804
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:800
 msgid "Your UID"
 msgstr "Deine Benutzer-ID"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:691
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:687
 msgid "Select notification service"
 msgstr "Wähle den Benachrichtigungsdienst"
 
-#: Postman/Extensions/Core/Notifications/PostmanNotify.php:528
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:788
+#: Postman/Extensions/Core/Notifications/PostmanNotify.php:575
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:784
 msgid "Detailed Documentation."
 msgstr "Ausführliche Dokumentation."
 
@@ -608,6 +609,8 @@ msgstr "SparkPost"
 msgid "PostMark"
 msgstr "PostMark"
 
+#: Postman/Postman-Mail/PostmanCloudflareTransport.php:101
+#: Postman/Postman-Mail/PostmanCloudflareTransport.php:165
 #: Postman/Postman-Mail/PostmanMailtrapTransport.php:188
 #: Postman/Postman-Mail/PostmanMailtrapTransport.php:258
 #: Postman/Postman-Mail/PostmanPostmarkTransport.php:184
@@ -632,7 +635,7 @@ msgstr "Alternative oder verwende deine "
 msgid "option to continue.\t"
 msgstr "Option zum Fortfahren.\t"
 
-#: Postman/Dashboard/includes/i18n.php:257
+#: Postman/Dashboard/includes/i18n.php:295
 #: Postman/PostmanViewController.php:468
 msgid "Troubleshooting"
 msgstr "Problembehandlung"
@@ -649,7 +652,7 @@ msgstr "ODER"
 msgid "New for v1.9.8!"
 msgstr "Neu in v1.9.8!"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:623
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:619
 msgid "not"
 msgstr "nicht"
 
@@ -679,11 +682,11 @@ msgstr "FEHLER: Die erwartete Tarifgrenze ist überschritten. Der Statuscode lau
 msgid "ERROR: The verb you're using is not allowed for this endpoint. Make sure you're using the correct method (GET, POST, PUT, DELETE). Status code is %1$s"
 msgstr "FEHLER: Das Verb, das du benutzt ist bei diesem Endpunkt nicht erlaubt. Stelle sicher, dass du die korrekte Methode benutzt (GET, POST, PUT, DELETE). Der Statuscode lautet %1$s"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:561
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:557
 msgid "No other SMTP plugin configuration has been detected in your installation. You can skip this step."
 msgstr "Es wurde keine andere SMTP-Plugin-Konfiguration in deiner Installation gefunden. Du kannst diesen Schritt überspringen."
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:622
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:618
 msgid "Please note that to prevent abuse, many email services will "
 msgstr "Bitte beachte: um Missbrauch zu verhindern, werden viele E-Mail-Dienste "
 
@@ -701,7 +704,7 @@ msgstr "Post-SMTP-Einrichtung"
 
 #: Postman/Postman-Send-Test-Email/PostmanSendTestEmailController.php:177
 #: Postman/Postman-Send-Test-Email/PostmanSendTestEmailController.php:221
-#: Postman/Wizard/NewWizard.php:170 Postman/Wizard/NewWizard.php:407
+#: Postman/Wizard/NewWizard.php:172 Postman/Wizard/NewWizard.php:442
 msgid "Send Test Email"
 msgstr "Test-E-Mail senden"
 
@@ -717,7 +720,7 @@ msgstr "Benötigst du Hilfe alles einzurichten? (kostenpflichtig)"
 msgid "Solution"
 msgstr "Lösung"
 
-#: Postman/Postman.php:397
+#: Postman/Postman.php:441
 msgid "<strong>ONLY</strong> if the default mailer type is not working for you."
 msgstr "<strong>NUR</strong>, wenn der Standard-Mailer-Typ für dich nicht funktioniert."
 
@@ -725,9 +728,6 @@ msgstr "<strong>NUR</strong>, wenn der Standard-Mailer-Typ für dich nicht funkt
 msgid "Facebook Group"
 msgstr "Facebook-Gruppe"
 
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:229
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:236
-#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:242
 #: Postman/PostmanViewController.php:434
 msgid "Extensions"
 msgstr "Erweiterungen"
@@ -740,15 +740,15 @@ msgstr "Export als CSV"
 msgid "Sendmail (server default - not SMTP)"
 msgstr "Sendmail (Server-Standardeinstellung – nicht SMTP)"
 
-#: Postman/Postman.php:395
+#: Postman/Postman.php:439
 msgid "Post SMTP v2 includes and new feature called: <b>Mailer Type</b>."
 msgstr "Post SMTP v2 enthält eine neue Funktion namens: <b>Mailer-Typ</b>."
 
-#: Postman/Postman.php:401
+#: Postman/Postman.php:445
 msgid "click to enlarge image."
 msgstr "Klicken, um das Bild vergrößern."
 
-#: Postman/Postman.php:396
+#: Postman/Postman.php:440
 msgid "I recommend to change it and <strong>TEST</strong> Post SMTP with the value <code>PHPMailer</code>."
 msgstr "Ich empfehle es zu ändern und Post SMTP mit dem Wert <code>PHPMailer</code> zu <strong>TESTEN</strong>."
 
@@ -760,73 +760,69 @@ msgstr "Beta-Funktion: Ändere dies in <strong>PHPMailer</strong> nur, wenn du <
 msgid "Mailer Type"
 msgstr "Mailer-Typ"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:410
-#: Postman/Wizard/NewWizard.php:725
-msgid "From Email"
-msgstr "Von-E-Mail"
-
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:417
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:413
 msgid "Use allowed email, for example: If you are using Gmail, type your Gmail adress."
 msgstr "Verwende eine zulässige E-Mail-Adresse: Wenn Du z. B. Gmail verwendest, gib deine Gmail-Adresse ein."
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:369
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:406
+#: Postman/Wizard/NewWizard.php:760
+msgid "From Email"
+msgstr "E-Mail-Adresse des Absenders"
+
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:365
 msgid "Outgoing Mail Server"
 msgstr "Ausgehender Mailserver"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:387
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:383
 msgid "Security"
 msgstr "Sicherheit"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:422
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:418
 msgid "Use SMTP Authentication?"
 msgstr "SMTP Authentifizierung benutzten?"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:351
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:347
 msgid "Use Fallback?"
 msgstr "Fallback benutzten?"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:392
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:388
 msgid "TLS"
 msgstr "TLS"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:391
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:387
 msgid "SSL"
 msgstr "SSL"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:378
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:374
 msgid "Mail Server Port"
 msgstr "Mail Server Port"
 
-#: Postman/Dashboard/includes/i18n.php:250
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:246
+#: Postman/Dashboard/includes/i18n.php:288
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:236
 msgid "Fallback"
 msgstr "Fallback"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:439
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:435
 msgid "User name"
 msgstr "Benutzername"
 
-#: Postman/PostmanAdminController.php:167
+#: Postman/PostmanAdminController.php:171
 msgid "Post SMTP Settings"
 msgstr "Post-SMTP-Einstellungen"
 
-#: Postman/PostmanAdminController.php:171
+#: Postman/PostmanAdminController.php:175
 msgid "Enable global settings"
 msgstr "Globale Einstellungen aktivieren"
 
-#: Postman/PostmanAdminController.php:189
+#: Postman/PostmanAdminController.php:193
 msgid "Allow user to load saved options"
 msgstr "Benutzern ermöglichen, gespeicherte Optionen zu laden"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:348
-msgid "By enable this option, if your email is fail to send Post SMTP will try to use the SMTP service you define here."
-msgstr "Mit der Aktivierung dieser Option wird Post SMTP versuchen, den SMTP-Dienst zu benutzen, den zu hier angibst, falls deine E-Mail nicht gesendet werden kann."
-
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:347
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:343
 msgid "Failed emails fallback"
 msgstr "Fallback für fehlgeschlagene E-Mails"
 
-#: Postman/PostmanAdminController.php:182
+#: Postman/PostmanAdminController.php:186
 msgid "Same settings as the main site/blog (id:1)"
 msgstr "Gleiche Einstellung wie die Haupt-Website/-Blog (ID: 1)"
 
@@ -876,8 +872,8 @@ msgid "Failed, try again."
 msgstr "Fehlerhaft, bitte neu versuchen."
 
 #: Postman/Extensions/Core/Notifications/PostmanNotify.php:111
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:684
-#: Postman/Wizard/NewWizard.php:575
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:680
+#: Postman/Wizard/NewWizard.php:610
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
@@ -890,7 +886,7 @@ msgctxt "Configuration Section Title"
 msgid "Notifications Settings"
 msgstr "Einstellungen für Benachrichtigungen"
 
-#: Postman/Extensions/Core/Notifications/PostmanNotify.php:306
+#: Postman/Extensions/Core/Notifications/PostmanNotify.php:311
 msgid "For the domain: %1$s"
 msgstr "Für die Domain: %1$s"
 
@@ -898,7 +894,7 @@ msgstr "Für die Domain: %1$s"
 msgid "No lock file found."
 msgstr "Kein lock file gefunden."
 
-#: Postman/Extensions/Core/Notifications/PostmanNotify.php:396
+#: Postman/Extensions/Core/Notifications/PostmanNotify.php:443
 msgid "Slack"
 msgstr "Slack"
 
@@ -927,31 +923,31 @@ msgctxt "Configuration Section Title"
 msgid "Pushover Credentials"
 msgstr "Pushover-Anmeldedaten"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:774
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:770
 msgid "Get your webhook URL here."
 msgstr "Erhalte hier deine Webhook-URL."
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:770
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:766
 msgid "Slack webhook"
 msgstr "Slack webhook"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:766
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:762
 msgid "Slack Credentials"
 msgstr "Slack-Anmeldedaten"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:757
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:753
 msgid "Pushover App Token"
 msgstr "Pushover App Token"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:751
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:747
 msgid "Pushover User Key"
 msgstr "Pushover User Key"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:747
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:743
 msgid "Pushover Credentials"
 msgstr "Pushover-Anmeldedaten"
 
-#: Postman/Extensions/Core/Notifications/PostmanNotify.php:397
+#: Postman/Extensions/Core/Notifications/PostmanNotify.php:444
 msgid "Pushover"
 msgstr "Pushover"
 
@@ -959,7 +955,7 @@ msgstr "Pushover"
 msgid "Get your webhook URL here"
 msgstr "Erhalte hier deine Webhook-URL"
 
-#: Postman/Extensions/Core/Notifications/PostmanNotify.php:307
+#: Postman/Extensions/Core/Notifications/PostmanNotify.php:312
 msgid "The log to paste when you open a support issue:"
 msgstr "Das Protokoll zum Kopieren, wenn du eine Supportanfrage öffnest:"
 
@@ -1145,10 +1141,6 @@ msgstr "Mehrere E-Mail-Adressen mit Komma trennen"
 msgid "Other Reason"
 msgstr "Anderer Grund"
 
-#: Postman/PostmanSMTPConflictManager.php:519
-msgid "Deactivate"
-msgstr "Deaktivieren"
-
 #: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:48
 #: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:49
 msgid "Search"
@@ -1162,21 +1154,11 @@ msgstr "Anleitungen"
 msgid "Open A support ticket for me"
 msgstr "Support-Ticket eröffnen"
 
-#: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:44
-#: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:45
-msgid "To Date"
-msgstr "Bis"
-
-#: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:40
-#: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:41
-msgid "From Date"
-msgstr "Von"
-
 #: Postman/PostmanPluginFeedback.php:122
 msgid "Found a better plugin"
 msgstr "Ich habe ein besseres Plugin gefunden."
 
-#: Postman/Extensions/Core/Notifications/PostmanMailNotify.php:24
+#: Postman/Extensions/Core/Notifications/PostmanMailNotify.php:55
 msgid "Post SMTP email error"
 msgstr "Post-SMTP-E-Mail-Fehler"
 
@@ -1184,11 +1166,22 @@ msgstr "Post-SMTP-E-Mail-Fehler"
 msgid "The plugin didn't work"
 msgstr "Das Plugin funktionierte nicht"
 
+#: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:40
+#: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:41
+msgid "From Date"
+msgstr "Startdatum"
+
+#: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:44
+#: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:45
+msgid "To Date"
+msgstr "Enddatum"
+
 #. Plugin Name of the plugin
 #. Author of the plugin
 #. Translators where (%s) is the name of the plugin
-#: postman-smtp.php Postman/Postman-Email-Log/PostmanEmailLogController.php:431
+#: postman-smtp.php Postman/Postman-Email-Log/PostmanEmailLogController.php:435
 #: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:15
+#: Postman/Postman-Suggest-Pro/PostmanSuggestProSocket.php:597
 #: Postman/PostmanViewController.php:148 Postman/PostmanViewController.php:149
 #: Postman/PostmanViewController.php:175 Postman/PostmanViewController.php:668
 msgid "Post SMTP"
@@ -1259,11 +1252,11 @@ msgstr "Google"
 msgid "Attention"
 msgstr "Achtung"
 
-#: Postman/PostmanAdminController.php:371
+#: Postman/PostmanAdminController.php:403
 msgid "Plugin data was removed."
 msgstr "Plugin-Daten wurden gelöscht."
 
-#: Postman/PostmanAdminController.php:334
+#: Postman/PostmanAdminController.php:366
 msgid "There was an error importing the data."
 msgstr "Beim Importieren der Daten ist ein Fehler aufgetreten."
 
@@ -1283,7 +1276,7 @@ msgctxt "Test Email Subject"
 msgid "Postman SMTP Test (%s)"
 msgstr "Postman SMTP Test (%s)"
 
-#: Postman/Postman-Mail/PostmanTransportRegistry.php:259
+#: Postman/Postman-Mail/PostmanTransportRegistry.php:364
 msgid "Postman is configured."
 msgstr "Postman ist konfiguriert."
 
@@ -1319,18 +1312,18 @@ msgstr "Löschen"
 msgid "Resend"
 msgstr "Erneut senden"
 
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:361
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:363
 #: Postman/Postman-Email-Log/PostmanEmailLogView.php:170
 msgctxt "What is the subject of this message?"
 msgid "Subject"
 msgstr "Betreff"
 
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:346
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:348
 msgctxt "Who is this message To?"
 msgid "To"
 msgstr "An"
 
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:342
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:344
 msgctxt "Who is this message From?"
 msgid "From"
 msgstr "Von"
@@ -1370,15 +1363,15 @@ msgstr "Gültig"
 msgid "Error"
 msgstr "Fehler"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:356
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:427
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:352
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:423
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:354
 #: Postman/Postman-Connectivity-Test/PostmanConnectivityTestController.php:117
 msgid "No"
 msgstr "Nein"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:363
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:433
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:359
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:429
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:353
 #: Postman/Postman-Connectivity-Test/PostmanConnectivityTestController.php:116
 msgid "Yes"
@@ -1389,7 +1382,7 @@ msgid "Network Settings"
 msgstr "Netzwerkeinstellungen"
 
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:139
-#: Postman/PostmanInputSanitizer.php:194
+#: Postman/PostmanInputSanitizer.php:198
 msgid "Maximum Log Entries"
 msgstr "Maximale Protokoll-Einträge"
 
@@ -1408,7 +1401,7 @@ msgstr "Typ"
 msgid "Transport"
 msgstr "Transport"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:820
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:816
 msgctxt "Wizard Step Title"
 msgid "You're Done!"
 msgstr "Fertig!"
@@ -1455,13 +1448,13 @@ msgstr "Geschlossen"
 msgid "Disable e-mail validation"
 msgstr "E-Mail Überprüfung deaktivieren"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:628
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:624
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:68
 msgid "Name"
 msgstr "Name"
 
-#: Postman/Dashboard/includes/i18n.php:253
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:249
+#: Postman/Dashboard/includes/i18n.php:291
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:239
 msgid "Advanced"
 msgstr "Erweitert"
 
@@ -1479,25 +1472,25 @@ msgstr "Postman SMTP"
 
 #. Translators where %s is the name of the page
 #: Postman/Postman-Configuration/PostmanConfigurationController.php:144
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:242
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:232
 #: Postman/Postman-Controller/PostmanDashboardWidgetController.php:236
 #: Postman/Postman-Mail/PostmanMyMailConnector.php:202
-#: Postman/Postman-Mail/PostmanMyMailConnector.php:218 Postman/Postman.php:432
-#: Postman/PostmanAdminController.php:305
+#: Postman/Postman-Mail/PostmanMyMailConnector.php:218 Postman/Postman.php:476
+#: Postman/PostmanAdminController.php:325
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: Postman/Dashboard/includes/i18n.php:251
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:247
+#: Postman/Dashboard/includes/i18n.php:289
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:237
 msgid "Message"
 msgstr "Nachricht"
 
 #: Postman/Localize.php:2
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:665
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:661
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:421
 #: Postman/Postman-Connectivity-Test/PostmanConnectivityTestController.php:99
 #: Postman/Postman-Connectivity-Test/PostmanConnectivityTestController.php:124
-#: Postman/Postman-Email-Log/PostmanEmailLogService.php:109
+#: Postman/Postman-Email-Log/PostmanEmailLogService.php:157
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:677
 #: Postman/PostmanViewController.php:733
 msgid "Warning"
@@ -1521,7 +1514,7 @@ msgid "Image source"
 msgstr "Bildquelle"
 
 #. Translators: where %1$s is the name of the library
-#: Postman/PostmanAdminController.php:257
+#: Postman/PostmanAdminController.php:261
 msgid "This PHP installation requires the <b>%1$s</b> library."
 msgstr "Diese PHP Installation erfordert die Bibliothek <b>%1$s</b>."
 
@@ -1533,11 +1526,30 @@ msgstr "Übermittlungseinstellungen"
 msgid "Mandrill API"
 msgstr "Mandrill API"
 
+#: Postman/Postman-Mail/PostmanElasticEmailTransport.php:299
+#: Postman/Postman-Mail/PostmanEmailitTransport.php:94
+#: Postman/Postman-Mail/PostmanMailerooTransport.php:60
+#: Postman/Postman-Mail/PostmanMailerSendTransport.php:105
+#: Postman/Postman-Mail/PostmanMailgunTransport.php:109
+#: Postman/Postman-Mail/PostmanMailjetTransport.php:322
+#: Postman/Postman-Mail/PostmanMandrillTransport.php:151
+#: Postman/Postman-Mail/PostmanPostmarkTransport.php:262
+#: Postman/Postman-Mail/PostmanResendTransport.php:287
+#: Postman/Postman-Mail/PostmanSendGridTransport.php:105
+#: Postman/Postman-Mail/PostmanSendinblueTransport.php:299
+#: Postman/Postman-Mail/PostmanSmtp2GoTransport.php:77
+#: Postman/Postman-Mail/PostmanSmtpcomTransport.php:213
+#: Postman/Postman-Mail/PostmanSparkPostTransport.php:280
+#: Postman/Postman-Mail/PostmanSweegoTransport.php:53
+msgid "API Key can not be empty"
+msgstr "API Schlüssel darf nicht leer sein"
+
 #: Postman/Postman-Mail/PostmanGmailApiModuleTransport.php:149
 msgid "Gmail API"
 msgstr "Gmail API"
 
 #. translators: where (1) is the secure icon and (2) is the transport name
+#: Postman/Postman-Mail/PostmanCloudflareTransport.php:71
 #: Postman/Postman-Mail/PostmanEmailitTransport.php:88
 #: Postman/Postman-Mail/PostmanGmailApiModuleTransport.php:199
 #: Postman/Postman-Mail/PostmanMailerooTransport.php:53
@@ -1546,6 +1558,7 @@ msgstr "Gmail API"
 #: Postman/Postman-Mail/PostmanResendTransport.php:122
 #: Postman/Postman-Mail/PostmanSendGridTransport.php:83
 #: Postman/Postman-Mail/PostmanSmtp2GoTransport.php:60
+#: Postman/Postman-Mail/PostmanSmtpcomTransport.php:83
 #: Postman/Postman-Mail/PostmanSweegoTransport.php:47
 msgid "Postman will send mail via the <b>%1$s %2$s</b>."
 msgstr "Postman wird die E-Mail über <b>%1$s %2$s</b> senden."
@@ -1574,45 +1587,28 @@ msgctxt "Configuration Section Title"
 msgid "Miscellaneous Settings"
 msgstr "Verschiedene Einstellungen"
 
-#: Postman/Postman-Mail/PostmanElasticEmailTransport.php:299
-#: Postman/Postman-Mail/PostmanEmailitTransport.php:94
-#: Postman/Postman-Mail/PostmanMailerooTransport.php:60
-#: Postman/Postman-Mail/PostmanMailerSendTransport.php:105
-#: Postman/Postman-Mail/PostmanMailgunTransport.php:109
-#: Postman/Postman-Mail/PostmanMailjetTransport.php:322
-#: Postman/Postman-Mail/PostmanMandrillTransport.php:151
-#: Postman/Postman-Mail/PostmanPostmarkTransport.php:258
-#: Postman/Postman-Mail/PostmanResendTransport.php:287
-#: Postman/Postman-Mail/PostmanSendGridTransport.php:105
-#: Postman/Postman-Mail/PostmanSendinblueTransport.php:299
-#: Postman/Postman-Mail/PostmanSmtp2GoTransport.php:77
-#: Postman/Postman-Mail/PostmanSparkPostTransport.php:280
-#: Postman/Postman-Mail/PostmanSweegoTransport.php:53
-msgid "API Key can not be empty"
-msgstr "API Schlüssel darf nicht leer sein"
-
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:118
 msgid "Validation"
 msgstr "Überprüfung"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:654
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:650
 msgctxt "TCP Port Test Status"
 msgid "Ready"
 msgstr "Bereit"
 
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:646
 #: Postman/Postman-Configuration/PostmanConfigurationController.php:650
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:654
 #: Postman/Postman-Connectivity-Test/PostmanConnectivityTestController.php:148
 #: Postman/PostmanViewController.php:479
 msgid "Connectivity Test"
 msgstr "Verbindungsüberprüfung"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:509
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:505
 msgid "Setup Wizard"
 msgstr "Einrichtungsassistent"
 
-#: Postman/Dashboard/includes/i18n.php:252
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:248
+#: Postman/Dashboard/includes/i18n.php:290
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:238
 msgid "Logging"
 msgstr "Protokollierung"
 
@@ -1628,31 +1624,31 @@ msgctxt "Name of the email service"
 msgid "Yahoo Mail"
 msgstr "Yahoo Mail"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:543
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:539
 msgctxt "Wizard Step Title"
 msgid "Import Configuration"
 msgstr "Konfiguration importieren"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:545
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:541
 msgctxt "Wizard Step Title"
 msgid "Import configuration from another plugin?"
 msgstr "Konfiguration aus einem anderen Plugin importieren?"
 
-#: Postman/Extensions/Core/Notifications/PostmanNotify.php:394
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:390
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:580
+#: Postman/Extensions/Core/Notifications/PostmanNotify.php:441
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:386
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:576
 #: Postman/Postman-Mail/PostmanModuleTransport.php:779
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:446
 msgid "None"
 msgstr "Keine"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:652
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:648
 msgid "How will the connection to the mail server be established?"
 msgstr "Wie wird die Verbindung zum Mail-Server hergestellt?"
 
 #. Translators: Where %1$s is the socket identifier and %2$s is the
 #. authentication type
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:662
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:658
 #: Postman/Postman-Connectivity-Test/PostmanConnectivityTestController.php:161
 msgctxt "A socket is the network term for host and port together"
 msgid "Socket"
@@ -1671,7 +1667,7 @@ msgid "Additional Email Addresses"
 msgstr "Zusätzliche Emailadressen"
 
 #. Translators where (%s) is the name of the plugin
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:431
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:435
 #: Postman/Postman-Email-Log/PostmanEmailLogLegacy.php:15
 msgid "%s Email Log"
 msgstr "%s-E-Mail-Protokoll"
@@ -1737,7 +1733,7 @@ msgid "a Client ID for web application"
 msgstr "eine Klient-ID für Webdienst"
 
 #: Postman/Dashboard/includes/i18n.php:207
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:633
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:629
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:58
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:123
 #: Postman/Postman-Diagnostic-Test/PostmanDiagnosticTestController.php:115
@@ -1765,11 +1761,6 @@ msgctxt "Email Test Status"
 msgid "Success"
 msgstr "Erfolgreich"
 
-#. Description of the plugin
-#: postman-smtp.php
-msgid "Email not reliable? Post SMTP is the first and only WordPress SMTP plugin to implement OAuth 2.0 for Gmail, Hotmail and Yahoo Mail. Setup is a breeze with the Configuration Wizard and integrated Port Tester. Enjoy worry-free delivery even if your password changes!"
-msgstr "E-Mail ist nicht verlässlich? Post SMTP ist das erste und einzige WordPress-SMTP-Plugin, dass OAuth 2.0 für Gmail, Hotmail and Yahoo Mail implementiert hat. Die Einrichtung ist einfach durch den Wizard für die Konfiguration und dem integrierten Port Tester. Freu dich über eine sorgenfreie Auslieferung, selbst, wenn dein Passwort sich ändert!"
-
 #: Postman/PostmanConfigTextHelper.php:262
 msgid "Enter an Outgoing Mail Server with OAuth2 capabilities."
 msgstr "Gib einen ausgehenden Mailserver mit OAuth-2.0-Fähigkeit ein."
@@ -1779,7 +1770,7 @@ msgstr "Gib einen ausgehenden Mailserver mit OAuth-2.0-Fähigkeit ein."
 msgid "Enter the account credentials."
 msgstr "Gib die Kontodaten ein."
 
-#: Postman/PostmanAdminController.php:448
+#: Postman/PostmanAdminController.php:480
 msgid "Error authenticating with this Client ID. [%s]"
 msgstr "Fehler bei der Authentisierung mit dieser Client-ID. [%s]"
 
@@ -1870,7 +1861,7 @@ msgstr "Yahoo Developer Network"
 msgid "Online Support"
 msgstr "Online Support"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:449
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:445
 #: Postman/Postman-Mail/PostmanModuleTransport.php:600
 #: Postman/Postman-Mail/PostmanModuleTransport.php:728
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:370
@@ -1889,7 +1880,7 @@ msgid "Previous"
 msgstr "Zurück"
 
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:84
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:358
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:360
 msgid "Reply-To"
 msgstr "Antwort an"
 
@@ -1909,7 +1900,7 @@ msgstr "Temporäres Verzeichnis"
 msgid "Thank-you for choosing Postman!"
 msgstr "Vielen Dank, dass du Postman gewählt hast!"
 
-#: Postman/PostmanAdminController.php:405
+#: Postman/PostmanAdminController.php:437
 msgid "The OAuth 2.0 authorization was successful. Ready to send e-mail."
 msgstr "Die OAuth-2.0-Autorisierung war erfolgreich. Bereit, E-Mails zu senden."
 
@@ -1919,8 +1910,8 @@ msgid "Sent Emails"
 msgstr "Gesendete E-Mails"
 
 #: Postman/Postman-Controller/PostmanDashboardWidgetController.php:237
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:432
-#: Postman/Postman.php:433
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:436
+#: Postman/Postman.php:477
 msgctxt "The log of Emails that have been delivered"
 msgid "Email Log"
 msgstr "E-Mail-Protokoll"
@@ -1938,7 +1929,7 @@ msgstr "An Empfänger"
 msgid "Used with permission"
 msgstr "Mit Erlaubnis benutzt"
 
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:360
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:362
 msgctxt "What is the date today?"
 msgid "Date"
 msgstr "Datum"
@@ -1953,16 +1944,16 @@ msgctxt "When was this email sent?"
 msgid "Delivery Time"
 msgstr "Auslieferzeit"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:615
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:611
 msgctxt "Wizard Step Title"
 msgid "Sender Details"
 msgstr "Absender-Details"
 
-#: Postman/PostmanAdminController.php:418
+#: Postman/PostmanAdminController.php:450
 msgid "Your email provider did not grant Postman permission. Try again."
 msgstr "Dein E-Mail-Anbieter hat Postman keine Erlaubnis erteilt. Versuch es erneut."
 
-#: Postman/PostmanInputSanitizer.php:194
+#: Postman/PostmanInputSanitizer.php:198
 msgid "must be greater than 0"
 msgstr "muss größer als 0 sein"
 
@@ -1980,19 +1971,20 @@ msgstr "E-Mail konnte nicht erneut gesendet werden. Fehler: %s"
 msgid "Email was successfully resent (but without attachments)"
 msgstr "E-Mail wurde erfolgreich erneut gesendet (aber ohne Anhänge)"
 
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:350
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:352
 msgctxt "Who is this message Cc'd to?"
 msgid "Cc"
 msgstr "Cc"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:617
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:613
 msgctxt "Wizard Step Title"
 msgid "Who is the mail coming from?"
 msgstr "Von wem kommt die E-Mail?"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:663
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:675
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:659
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:671
 #: Postman/Postman-Connectivity-Test/PostmanConnectivityTestController.php:161
+#: Postman/Postman-Mail/PostmanCloudflareTransport.php:94
 #: Postman/Postman-Mail/PostmanElasticEmailTransport.php:181
 #: Postman/Postman-Mail/PostmanEmailitTransport.php:136
 #: Postman/Postman-Mail/PostmanMailerooTransport.php:92
@@ -2007,6 +1999,7 @@ msgstr "Von wem kommt die E-Mail?"
 #: Postman/Postman-Mail/PostmanSendinblueTransport.php:181
 #: Postman/Postman-Mail/PostmanSendpulseTransport.php:184
 #: Postman/Postman-Mail/PostmanSmtp2GoTransport.php:134
+#: Postman/Postman-Mail/PostmanSmtpcomTransport.php:109
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:355
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:360
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:376
@@ -2015,7 +2008,7 @@ msgstr "Von wem kommt die E-Mail?"
 msgid "Authentication"
 msgstr "Authentifizierung"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:618
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:614
 msgid "Enter the email address and name you'd like to send mail as."
 msgstr "Gib die E-Mail-Adresse und den Namen des Absenders der E-Mails ein."
 
@@ -2041,19 +2034,19 @@ msgstr "Postman läuft im Pro-Website-Modus."
 msgid "Diagnostic Test"
 msgstr "Diagnose-Test"
 
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:364
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:366
 msgctxt "What is the unique URI of the configuration?"
 msgid "Delivery-URI"
 msgstr "Auslieferungs-URI"
 
-#: Postman/Postman-Email-Log/PostmanEmailLogService.php:109
+#: Postman/Postman-Email-Log/PostmanEmailLogService.php:157
 msgid "An empty subject line can result in delivery failure."
 msgstr "Eine leere Betreff-Zeile kann zum Abbruch der Auslieferung führen."
 
 #: Postman/Dashboard/includes/rest-api/v1/class-psd-rest-api.php:246
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:220
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:224
 #: Postman/Postman-Send-Test-Email/PostmanSendTestEmailController.php:381
-#: Postman/PostmanEmailLogs.php:835
+#: Postman/PostmanEmailLogs.php:919
 msgid "Your message was delivered (%d ms) to the SMTP server! Congratulations :)"
 msgstr "Deine Nachricht wurde an den SMTP-Server ausgeliefert (%d ms)! Gratulation :)"
 
@@ -2090,27 +2083,27 @@ msgstr "Keine ausgehende Route zwischen dieser Website und dem Internet auf Port
 msgid "A test with <span style=\"color:red\">\"No\"</span> Service Available indicates one or more of these issues:"
 msgstr "Ein Test mit <span style=\"color:red\">\"Kein\"</span> Dienst verfügbar zeigt eines oder mehrere der folgenden Probleme an:"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:642
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:638
 #: Postman/Postman-Connectivity-Test/PostmanConnectivityTestController.php:156
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:335
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:674
 msgid "Outgoing Mail Server Hostname"
 msgstr "Ausgehende-Mail-Server-Hostname"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:666
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:662
 msgid "This configuration option will send your authorization credentials in the clear."
 msgstr "Diese Konfigurationsoption wird deine Autorisierungsdaten im Klartext senden."
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:677
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:673
 msgid "How will you prove your identity to the mail server?"
 msgstr "Wie bestätigst du deine Identität gegenüber dem Mailserver?"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:818
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:814
 msgctxt "The final step of the Wizard"
 msgid "Finish"
 msgstr "Fertigstellen"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:822
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:818
 msgid "Click Finish to save these settings, then:"
 msgstr "Klicke Fertigstellen, um diese Einstellungen zu speichern, dann:"
 
@@ -2136,11 +2129,11 @@ msgstr "Die Postman-X-Header-Signatur von Nachrichten entfernen"
 msgid "Your web host has placed a firewall between this site and the Internet"
 msgstr "Dein Webhost hat eine Firewall zwischen dieser Website und dem Internet platziert"
 
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:286
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:289
 msgid "Mail Log Entries were deleted."
 msgstr "Mail-Protokoll-Einträge wurden gelöscht."
 
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:309
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:311
 msgid "Mail Log Entry was deleted."
 msgstr "Mail-Protokoll-Eintrag wurde gelöscht."
 
@@ -2156,6 +2149,28 @@ msgstr "OAuth 2.0 (erfordert Client ID und Client Secret)"
 msgid "OAuth 2.0 authentication requires a %1$s and %2$s."
 msgstr "OAuth-2.0-Authentifizierung erfordert ein %1$s und %2$s."
 
+#: Postman/Postman-Mail/PostmanCloudflareTransport.php:199
+#: Postman/Postman-Mail/PostmanElasticEmailTransport.php:303
+#: Postman/Postman-Mail/PostmanEmailitTransport.php:98
+#: Postman/Postman-Mail/PostmanMailerooTransport.php:64
+#: Postman/Postman-Mail/PostmanMailerSendTransport.php:109
+#: Postman/Postman-Mail/PostmanMailgunTransport.php:119
+#: Postman/Postman-Mail/PostmanMailjetTransport.php:326
+#: Postman/Postman-Mail/PostmanMailtrapTransport.php:303
+#: Postman/Postman-Mail/PostmanMandrillTransport.php:155
+#: Postman/Postman-Mail/PostmanModuleTransport.php:625
+#: Postman/Postman-Mail/PostmanPostmarkTransport.php:266
+#: Postman/Postman-Mail/PostmanResendTransport.php:291
+#: Postman/Postman-Mail/PostmanSendGridTransport.php:109
+#: Postman/Postman-Mail/PostmanSendinblueTransport.php:303
+#: Postman/Postman-Mail/PostmanSendpulseTransport.php:344
+#: Postman/Postman-Mail/PostmanSmtp2GoTransport.php:82
+#: Postman/Postman-Mail/PostmanSmtpcomTransport.php:218
+#: Postman/Postman-Mail/PostmanSparkPostTransport.php:284
+#: Postman/Postman-Mail/PostmanSweegoTransport.php:57
+msgid "Message From Address can not be empty"
+msgstr "Absender-Adresse darf nicht leer sein"
+
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:106
 msgid "Username and password can not be empty."
 msgstr "Benutzername und Passwort können nicht leer sein."
@@ -2167,26 +2182,6 @@ msgstr "Konfiguriere die Kommunikation mit dem Mailserver."
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:680
 msgid "If you have access to cPanel, enable the Remote Mail Exchanger."
 msgstr "Falls du Zugang zu cPanel hast, aktiviere den Remote Mail Exchanger."
-
-#: Postman/Postman-Mail/PostmanElasticEmailTransport.php:303
-#: Postman/Postman-Mail/PostmanEmailitTransport.php:98
-#: Postman/Postman-Mail/PostmanMailerooTransport.php:64
-#: Postman/Postman-Mail/PostmanMailerSendTransport.php:109
-#: Postman/Postman-Mail/PostmanMailgunTransport.php:119
-#: Postman/Postman-Mail/PostmanMailjetTransport.php:326
-#: Postman/Postman-Mail/PostmanMailtrapTransport.php:303
-#: Postman/Postman-Mail/PostmanMandrillTransport.php:155
-#: Postman/Postman-Mail/PostmanModuleTransport.php:625
-#: Postman/Postman-Mail/PostmanPostmarkTransport.php:262
-#: Postman/Postman-Mail/PostmanResendTransport.php:291
-#: Postman/Postman-Mail/PostmanSendGridTransport.php:109
-#: Postman/Postman-Mail/PostmanSendinblueTransport.php:303
-#: Postman/Postman-Mail/PostmanSendpulseTransport.php:344
-#: Postman/Postman-Mail/PostmanSmtp2GoTransport.php:82
-#: Postman/Postman-Mail/PostmanSparkPostTransport.php:284
-#: Postman/Postman-Mail/PostmanSweegoTransport.php:57
-msgid "Message From Address can not be empty"
-msgstr "Absender-Adresse darf nicht leer sein"
 
 #: Postman/PostmanViewController.php:531
 msgid "Postman has delivered <span style=\"color:green\">%d</span> email."
@@ -2266,11 +2261,11 @@ msgstr "Der Benutzername ist üblicherweise derselbe wie die Envelope-Sender-E-M
 msgid "Communication Error [334] - make sure the Envelope From email is the same account used to create the Client ID."
 msgstr "Kommunikationsfehler [334] - Stelle sicher, dass die Envelope-Sender-E-Mail-Adresse dieselbe ist, wie das Konto, das bei der Erstellung der Client ID benutzt wurde."
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:825
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:821
 msgid "Send yourself a Test Email to make sure everything is working!"
 msgstr "Sende dir selbst eine Test-E-Mail, um zu prüfen, ob alles funktioniert!"
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:653
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:649
 msgid "Your connection settings depend on what your email service provider offers, and what your WordPress host allows."
 msgstr "Deine Verbindungseinstellungen hängen davon ab, welche dein E-Mail-Dienstanbieter anbietet und was dein WordPress-Host ermöglicht."
 
@@ -2279,7 +2274,7 @@ msgstr "Deine Verbindungseinstellungen hängen davon ab, welche dein E-Mail-Dien
 msgid "You are about to configure OAuth 2.0 with an IP address instead of a domain name. This is not permitted. Either assign a real domain name to your site or add a fake one in your local host file."
 msgstr "Du bist dabei, OAuth 2.0 mit einer IP-Adresse anstelle eines Domain-Namens zu konfigurieren. Dies ist nicht erlaubt. Weise deiner Website entweder einen tatsächlichen Domainnamen zu oder füge deiner lokalen host-Datei eine Scheinadresse hinzu."
 
-#: Postman/Postman-Configuration/PostmanConfigurationController.php:824
+#: Postman/Postman-Configuration/PostmanConfigurationController.php:820
 msgid "Grant permission with the Email Provider for Postman to send email and"
 msgstr "Berechtigung erteilen mit dem E-Mail-Anbieter für Postman, um E-Mails zu senden und"
 
@@ -2305,7 +2300,7 @@ msgstr "Postman empfiehlt %1$s mit %2$s-Authentifizierung zu Host %4$s auf Port 
 msgid "This is a record of deliveries made to the mail server. It does not neccessarily indicate sucessful delivery to the recipient."
 msgstr "Dies ist ein Eintrag von Auslieferungen zum Mailserver. Das bedeutet nicht notwendigerweise, dass die Auslieferung beim Empfänger angekommen ist."
 
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:400
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:402
 msgid "This is the conversation between Postman and the mail server. It can be useful for diagnosing problems. <b>DO NOT</b> post it on-line, it may contain your account password."
 msgstr "Dies ist die Konversation zwischen Postman und dem Mailserver. Es kann für die Diagnose von Problemen nützlich sei. Teile diese Daten <b>NICHT</b> online, sie könnten dein Konto-Passwort beinhalten."
 
@@ -2323,7 +2318,7 @@ msgid_plural "<span style=\"color:green\">Postman is configured</span> and has d
 msgstr[0] "<span style=\"color:green\">Postman ist konfiguriert</span> und hat <span style=\"color:green\">%d</span> E-Mail ausgeliefert."
 msgstr[1] "<span style=\"color:green\">Postman ist konfiguriert</span> und hat <span style=\"color:green\">%d</span> E-Mails ausgeliefert."
 
-#: Postman/PostmanAdminController.php:306
+#: Postman/PostmanAdminController.php:326
 msgid "Visit us"
 msgstr "Besuche uns"
 
@@ -2344,12 +2339,12 @@ msgid "Increase the timeouts if your host is intermittenly failing to send mail.
 msgstr "Erhöhe die Timout-Zeit, wenn dein Host zeitweise keine E-Mails versendet. Sei vorsichtig, da dies auch damit korreliert, wie lange dein Benutzer warten muss, wenn der Mailserver nicht erreichbar ist."
 
 #: Postman/Postman-Controller/PostmanDashboardWidgetController.php:570
-#: Postman/Postman-Mail/PostmanTransportRegistry.php:265
+#: Postman/Postman-Mail/PostmanTransportRegistry.php:370
 msgid "Postman is <em>not</em> configured and is mimicking out-of-the-box WordPress email delivery."
 msgstr "Postman ist <em>nicht</em> konfiguriert und verhält sich daher wie die out-of-the-box E-Mail-Zustellung von WordPress. "
 
 #: Postman/Postman-Controller/PostmanDashboardWidgetController.php:566
-#: Postman/Postman-Mail/PostmanTransportRegistry.php:254
+#: Postman/Postman-Mail/PostmanTransportRegistry.php:359
 msgid "Postman is in <em>non-Production</em> mode and is dumping all emails."
 msgstr "Postman ist im Modus <em>nicht produktiv</em> und verwirft alle E-Mails."
 
@@ -2367,7 +2362,7 @@ msgstr "Fehlersuche"
 #: Postman/Postman-Mail/PostmanEmailitTransport.php:137
 #: Postman/Postman-Mail/PostmanEmailitTransport.php:204
 #: Postman/Postman-Mail/PostmanMailerooTransport.php:93
-#: Postman/Postman-Mail/PostmanMailerooTransport.php:139
+#: Postman/Postman-Mail/PostmanMailerooTransport.php:148
 #: Postman/Postman-Mail/PostmanMailerSendTransport.php:154
 #: Postman/Postman-Mail/PostmanMailerSendTransport.php:188
 #: Postman/Postman-Mail/PostmanMailerSendTransport.php:229
@@ -2382,7 +2377,7 @@ msgstr "Fehlersuche"
 #: Postman/Postman-Mail/PostmanMandrillTransport.php:234
 #: Postman/Postman-Mail/PostmanMandrillTransport.php:277
 #: Postman/Postman-Mail/PostmanPostmarkTransport.php:144
-#: Postman/Postman-Mail/PostmanPostmarkTransport.php:275
+#: Postman/Postman-Mail/PostmanPostmarkTransport.php:279
 #: Postman/Postman-Mail/PostmanResendTransport.php:172
 #: Postman/Postman-Mail/PostmanResendTransport.php:246
 #: Postman/Postman-Mail/PostmanSendGridTransport.php:154
@@ -2395,6 +2390,8 @@ msgstr "Fehlersuche"
 #: Postman/Postman-Mail/PostmanSendpulseTransport.php:191
 #: Postman/Postman-Mail/PostmanSmtp2GoTransport.php:141
 #: Postman/Postman-Mail/PostmanSmtp2GoTransport.php:181
+#: Postman/Postman-Mail/PostmanSmtpcomTransport.php:116
+#: Postman/Postman-Mail/PostmanSmtpcomTransport.php:190
 #: Postman/Postman-Mail/PostmanSparkPostTransport.php:144
 #: Postman/Postman-Mail/PostmanSparkPostTransport.php:254
 #: Postman/Postman-Mail/PostmanSweegoTransport.php:83
@@ -2411,7 +2408,7 @@ msgstr "Diese Adresse, wie die <b>Rücksendeadresse</b> auf einem Briefumschlag,
 msgid "Delivery mode offers options useful for developing or testing."
 msgstr "Der Bereitstellungsmodus bietet Optionen, die für die Entwicklung oder für Tests nützlich sind."
 
-#: Postman/PostmanAdminController.php:433
+#: Postman/PostmanAdminController.php:465
 msgid "The grant code from Google had no accompanying state and may be a forgery"
 msgstr "Der Authentifizierungscode von Google kam ohne Staus-Code und könnte daher gefälscht sein"
 
@@ -2438,9 +2435,11 @@ msgstr "Gib je Zeile jeweils einen individuellen Header ein (z.&nbsp;B. <code>X-
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:317
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:322
 #: Postman/Postman-Configuration/PostmanRegisterConfigurationSettings.php:478
+#: Postman/Postman-Mail/PostmanCloudflareTransport.php:131
+#: Postman/Postman-Mail/PostmanCloudflareTransport.php:140
 #: Postman/Postman-Mail/PostmanElasticEmailTransport.php:215
 #: Postman/Postman-Mail/PostmanEmailitTransport.php:162
-#: Postman/Postman-Mail/PostmanMailerooTransport.php:101
+#: Postman/Postman-Mail/PostmanMailerooTransport.php:110
 #: Postman/Postman-Mail/PostmanMailerSendTransport.php:202
 #: Postman/Postman-Mail/PostmanMailgunTransport.php:221
 #: Postman/Postman-Mail/PostmanMailgunTransport.php:227
@@ -2448,13 +2447,14 @@ msgstr "Gib je Zeile jeweils einen individuellen Header ein (z.&nbsp;B. <code>X-
 #: Postman/Postman-Mail/PostmanMailjetTransport.php:235
 #: Postman/Postman-Mail/PostmanMailtrapTransport.php:215
 #: Postman/Postman-Mail/PostmanMandrillTransport.php:250
-#: Postman/Postman-Mail/PostmanPostmarkTransport.php:211
+#: Postman/Postman-Mail/PostmanPostmarkTransport.php:215
 #: Postman/Postman-Mail/PostmanResendTransport.php:202
 #: Postman/Postman-Mail/PostmanSendGridTransport.php:210
 #: Postman/Postman-Mail/PostmanSendinblueTransport.php:215
 #: Postman/Postman-Mail/PostmanSendpulseTransport.php:234
 #: Postman/Postman-Mail/PostmanSendpulseTransport.php:246
 #: Postman/Postman-Mail/PostmanSmtp2GoTransport.php:164
+#: Postman/Postman-Mail/PostmanSmtpcomTransport.php:148
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:430
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:437
 #: Postman/Postman-Mail/PostmanSmtpModuleTransport.php:480
@@ -2491,7 +2491,7 @@ msgstr "Weiterleitungs-URL"
 msgid "The last %1$d email attempts are recorded <a href=\"%2$s\">in the log</a>."
 msgstr "Die letzten %1$d E-Mail-Sendeversuche wurden <a href=\"%2$s\">im Protokoll</a> aufgezeichnet."
 
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:354
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:356
 msgctxt "Who is this message Bcc'd to?"
 msgid "Bcc"
 msgstr "Bcc"
@@ -2526,7 +2526,7 @@ msgstr "Protokollierung aktivieren"
 
 #. Translators: Meaning "Not Applicable"
 #: Postman/Postman-Connectivity-Test/PostmanConnectivityTestController.php:168
-#: Postman/Postman-Email-Log/PostmanEmailLogController.php:407
+#: Postman/Postman-Email-Log/PostmanEmailLogController.php:409
 msgid "n/a"
 msgstr "n. a."
 
