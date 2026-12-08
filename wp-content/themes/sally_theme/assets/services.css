@@ -5,7 +5,7 @@
 	--sally-services-accent: var(--sally-accent, #c49a9a);
 	width: 100%;
 	color: #000;
-	font-family: Roboto, Helvetica, Arial, sans-serif;
+	font-family: var(--sally-font-body);
 }
 
 .sally-divi-section {
@@ -51,7 +51,7 @@
 
 .sally-divi-column h1,
 .sally-divi-column h3 {
-	font-family: Roboto, Helvetica, Arial, sans-serif !important;
+	font-family: var(--sally-font-display) !important;
 	font-weight: 600;
 	line-height: 1.3em;
 	color: #000;
@@ -69,14 +69,14 @@
 
 .sally-divi-column p {
 	margin: 0 0 20px;
-	font-family: "Open Sans", Helvetica, Arial, sans-serif;
+	font-family: var(--sally-font-body);
 	font-size: 14px;
 	line-height: 1.7em;
 }
 
 .sally-divi-section:first-child .sally-divi-column > p:first-child {
 	margin-bottom: 10px;
-	font-family: Roboto, Helvetica, Arial, sans-serif;
+	font-family: var(--sally-font-display);
 	font-size: 18px;
 	font-weight: 600;
 	text-align: center;
@@ -96,13 +96,13 @@
 
 .sally-divi-column .wp-block-button__link {
 	box-sizing: border-box;
-	padding: 0.3em 20px;
+	padding: 0.8rem 1.4rem;
 	border: 0;
-	border-radius: 15px;
+	border-radius: var(--sally-radius-pill);
 	background: var(--sally-services-accent);
-	box-shadow: 0 12px 18px -6px rgba(0, 0, 0, 0.3);
+	box-shadow: 0 12px 18px -6px rgba(0, 0, 0, 0.2);
 	color: #fff;
-	font-family: Roboto, Helvetica, Arial, sans-serif;
+	font-family: var(--sally-font-body);
 	font-weight: 600;
 	text-decoration: none;
 	transition: background-color 200ms ease, color 200ms ease;

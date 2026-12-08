@@ -7,7 +7,7 @@ body.page-ueber-uns .sally-divi-placeholder {
 	box-sizing: border-box;
 	width: 100%;
 	color: #171717;
-	font-family: Roboto, Helvetica, Arial, sans-serif;
+	font-family: var(--sally-font-body);
 }
 
 body.page-ueber-uns .sally-divi-section {

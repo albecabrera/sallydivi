@@ -1,27 +1,164 @@
 /*
 Theme Name: sally_theme
 Description: A standalone, block-editor-ready theme for Sally.
-Version: 0.1.0
+Version: 0.2.0
 Text Domain: sally-theme
 Requires at least: 6.4
 Requires PHP: 7.4
 */
-:root { --sally-accent: #b48e95; --sally-text: #2b2b2b; --sally-bg: #fff; }
+
+@font-face {
+	font-family: "Sally Sans";
+	src: local("Avenir Next"), local("Helvetica Neue");
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Sally Display";
+	src: local("Baskerville"), local("Iowan Old Style"), local("Georgia");
+	font-display: swap;
+}
+
+:root {
+	--sally-accent: #b48e95;
+	--sally-text: #2b2b2b;
+	--sally-bg: #fff;
+	--sally-accent-dark: #8f6c73;
+	--sally-accent-soft: #f7f0f1;
+	--sally-rose: #c4a2a7;
+	--sally-paper: #faf9f9;
+	--sally-line: #eee6e7;
+	--sally-muted: #655c5f;
+	--sally-dark: #000;
+	--sally-font-body: "Sally Sans", "Avenir Next", "Helvetica Neue", system-ui, sans-serif;
+	--sally-font-display: "Sally Display", Baskerville, "Iowan Old Style", Georgia, serif;
+	--sally-content-width: 1200px;
+	--sally-reading-width: 68ch;
+	--sally-space-1: .5rem;
+	--sally-space-2: .75rem;
+	--sally-space-3: 1rem;
+	--sally-space-4: 1.5rem;
+	--sally-space-5: 2rem;
+	--sally-space-6: 3rem;
+	--sally-space-7: 4.5rem;
+	--sally-space-8: 6rem;
+	--sally-shadow-soft: 0 18px 50px rgba(43, 43, 43, .08);
+	--sally-radius-sm: .6rem;
+	--sally-radius-md: 1rem;
+	--sally-radius-pill: 999px;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; color: var(--sally-text); background: var(--sally-bg); font-family: system-ui, sans-serif; line-height: 1.65; }
+body {
+	margin: 0;
+	color: var(--sally-text);
+	background: var(--sally-bg);
+	font-family: var(--sally-font-body);
+	font-size: 1rem;
+	line-height: 1.7;
+	overflow-x: hidden;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
 img, video, iframe { max-width: 100%; height: auto; }
 a { color: inherit; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--sally-accent); outline-offset: 3px; }
-.skip-link { position: absolute; left: -10000px; }
-.skip-link:focus { left: 1rem; top: 1rem; background: white; z-index: 99; }
-.site-header, .site-footer { padding: 1.25rem max(1.25rem, calc((100% - 1200px) / 2)); }
-.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-.site-branding img { max-width: 180px; height: auto; }
-.site-navigation ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; margin: 0; }
-.site-navigation ul ul { display: block; padding-left: 1rem; }
-.site-main { width: min(100% - 2.5rem, 1200px); margin: 0 auto; padding: 3rem 0; min-height: 50vh; }
-.site-footer { background: #fdf8f9; border-top: .25rem solid var(--sally-accent); }
-.wp-block-image img { height: auto; }
-@media (max-width: 700px) { .site-header { display: block; } .site-navigation { margin-top: 1rem; } .site-navigation ul { gap: .75rem; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:where(h1, h2, h3, h4, h5, h6) {
+	font-family: var(--sally-font-display);
+	font-weight: 500;
+	letter-spacing: -.02em;
+	line-height: 1.08;
+	text-wrap: balance;
+}
+h1 { font-size: clamp(2.5rem, 5vw, 5rem); margin: 0 0 var(--sally-space-4); }
+h2 { font-size: clamp(2rem, 3.4vw, 3.25rem); margin: 0 0 var(--sally-space-3); }
+h3 { font-size: clamp(1.35rem, 2vw, 1.8rem); margin: 0 0 var(--sally-space-2); }
+p, ul, ol { max-width: var(--sally-reading-width); }
+p { margin: 0 0 var(--sally-space-4); }
+strong { font-weight: 700; }
+
+.site-main {
+	width: min(calc(100% - 2.5rem), var(--sally-content-width));
+	min-height: 50vh;
+	margin: 0 auto;
+	padding: clamp(3rem, 7vw, 6rem) 0;
+}
+.site-main > article > :where(p, ul, ol, h1, h2, h3, h4, h5, h6) { max-width: var(--sally-reading-width); }
+.site-main > article > :where(p, ul, ol) { margin-inline: auto; }
+.site-main > article > h1,
+.site-main > article > header { margin-inline: auto; max-width: var(--sally-reading-width); }
+
+.skip-link {
+	position: absolute;
+	left: 1rem;
+	top: -5rem;
+	z-index: 100;
+	padding: .75rem 1rem;
+	border-radius: var(--sally-radius-sm);
+	background: var(--sally-text);
+	color: #fff;
+	font-weight: 700;
+}
+.skip-link:focus { top: 1rem; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+	outline: 3px solid var(--sally-accent-dark);
+	outline-offset: 4px;
+}
+
+:where(.wp-block-button__link, button[type="submit"], .wpforms-submit) {
+	align-items: center;
+	min-height: 3rem;
+	border: 1px solid transparent;
+	border-radius: var(--sally-radius-pill);
+	background: var(--sally-accent);
+	color: #fff;
+	cursor: pointer;
+	display: inline-flex;
+	font-family: var(--sally-font-body);
+	font-size: .95rem;
+	font-weight: 700;
+	justify-content: center;
+	letter-spacing: .01em;
+	line-height: 1.2;
+	padding: .8rem 1.4rem;
+	text-decoration: none;
+	transition: background-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease;
+}
+:where(.wp-block-button__link, button[type="submit"], .wpforms-submit"):hover {
+	background: var(--sally-accent-dark);
+	box-shadow: 0 10px 24px rgba(143, 108, 115, .22);
+	color: #fff;
+	transform: translateY(-2px);
+}
+:where(.wp-block-button__link, button[type="submit"], .wpforms-submit"):active { transform: translateY(0); }
+
+:where(input:not([type="submit"]), textarea, select) {
+	width: 100%;
+	min-height: 3rem;
+	border: 1px solid #cfc4c6;
+	border-radius: var(--sally-radius-sm);
+	background: #fff;
+	color: var(--sally-text);
+	padding: .75rem .9rem;
+}
+:where(input:not([type="submit"]), textarea, select):focus {
+	border-color: var(--sally-accent-dark);
+	box-shadow: 0 0 0 3px rgba(180, 142, 149, .18);
+	outline: 0;
+}
+
+.wp-block-image { margin: 0 0 var(--sally-space-5); }
+.wp-block-image img { border-radius: var(--sally-radius-sm); display: block; }
+.wp-block-quote { border-left: 3px solid var(--sally-accent); margin: var(--sally-space-6) 0; padding: .25rem 0 .25rem var(--sally-space-4); }
+
+@media (max-width: 700px) {
+	.site-main { width: min(calc(100% - 2rem), var(--sally-content-width)); padding-block: 2.75rem; }
+	body { font-size: .98rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html { scroll-behavior: auto; }
+	*, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

@@ -7,7 +7,7 @@ body.page-home .sally-divi-placeholder {
 	box-sizing: border-box;
 	width: 100%;
 	color: #171717;
-	font-family: Roboto, Helvetica, Arial, sans-serif;
+	font-family: var(--sally-font-body);
 }
 body.page-home main.site-main { max-width: none; padding: 0; width: 100%; }
 body.page-home .sally-divi-section { box-sizing: border-box; }
@@ -201,4 +201,18 @@ body.page-home .sally-home-slider-controls button { border: 1px solid currentCol
 	body.page-home .sally-home-instagram-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 	body.page-home .sally-home-instagram-card { height: auto; min-height: 0; }
 	body.page-home .sally-home-instagram-card-link .wp-block-button__link { min-height: 0; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) > .sally-divi-column { min-height: 0; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(6) > .sally-divi-row { width: 100%; }
+}
+
+/* Fluid layout guardrails for long German labels and translated content. */
+.sally-divi-placeholder, .sally-divi-placeholder * { min-width: 0; }
+.sally-divi-placeholder :where(h1, h2, h3, h4, p, a, li) { overflow-wrap: anywhere; }
+.sally-divi-placeholder :where(.wp-block-image, figure) { max-width: 100%; }
+
+@media (min-width: 768px) and (max-width: 1100px) {
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(2),
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(3) { padding-inline: clamp(24px, 5vw, 48px); }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) { gap: 18px; }
+	body.page-home .sally-divi-placeholder > .sally-divi-section:nth-child(4) > .sally-divi-row:nth-child(2) > .sally-divi-column { padding: 22px; }
 }

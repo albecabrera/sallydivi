@@ -299,3 +299,14 @@
 		grid-template-columns: 1fr;
 	}
 }
+
+/* Premium refinement: calm hierarchy, consistent actions, and stable mobile rhythm. */
+.site-footer { padding-block: clamp(3rem, 7vw, 5.5rem) 1.5rem; }
+.newsletter-cta { padding: clamp(1.5rem, 4vw, 3rem); border: 1px solid rgba(255,255,255,.16); border-radius: var(--sally-radius-md); background: rgba(255,255,255,.04); }
+.newsletter-cta h2 { font-family: var(--sally-font-display); font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 500; }
+.newsletter-cta > p { color: #eee7e8; max-width: 52ch; }
+.newsletter-button-placeholder, .newsletter-cta .sally-newsletter-form button, .newsletter-cta .sally-newsletter-submit { background: var(--sally-rose); border-radius: var(--sally-radius-pill); min-height: 3rem; }
+.footer-profile { border-color: rgba(255,255,255,.2); border-radius: var(--sally-radius-md); max-width: 30rem; }
+.footer-navigation { padding-block: 1.25rem; }
+.footer-navigation a, .footer-legal-navigation a { padding: .5rem; }
+.footer-social a { min-height: 44px; min-width: 44px; }

@@ -8,7 +8,7 @@ body.page-wechseljahrecoaching .sally-divi-placeholder {
 	box-sizing: border-box;
 	width: 100%;
 	color: #171717;
-	font-family: Roboto, Helvetica, Arial, sans-serif;
+	font-family: var(--sally-font-body);
 }
 
 body.page-onlinekurs .sally-divi-section,
@@ -122,7 +122,7 @@ body.page-wechseljahrecoaching .sally-divi-placeholder h1,
 body.page-wechseljahrecoaching .sally-divi-placeholder h2,
 body.page-wechseljahrecoaching .sally-divi-placeholder h3,
 body.page-wechseljahrecoaching .sally-divi-placeholder h4 {
-	font-family: Roboto, Helvetica, Arial, sans-serif !important;
+	font-family: var(--sally-font-display) !important;
 }
 
 /* Match the source coaching page's asymmetric portrait and copy layout. */
